@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LiteLLM as Your Local AI Gateway — One API to Rule Them All</title>
+<meta name="description" content="Put LiteLLM in front of Ollama and cloud models: one OpenAI-compatible API with routing, cloud fallback, cost tracking, virtual keys and Docker deployment.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -268,8 +269,8 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <h2>What LiteLLM Actually Is</h2>
 <p>LiteLLM is a Python library and proxy server that presents a single, unified, OpenAI-compatible API in front of over 100 different LLM providers — including local models via Ollama. You point your applications at LiteLLM instead of directly at any specific model or provider. LiteLLM handles routing, API format translation, retry logic, cost tracking, and logging.</p>
 <p><strong>Provider abstraction:</strong> Every model — Ollama local, OpenAI, Anthropic, Mistral, AWS Bedrock, Azure — speaks a slightly different API dialect. LiteLLM normalizes all of them into a single OpenAI-compatible interface. Your application code never needs to know which provider is actually serving the request.</p>
-<p><strong>Fully self-hostable:</strong> LiteLLM runs as a Docker container or a plain Python process on your own infrastructure. No data passes through LiteLLM's servers. The proxy runs locally, calls your local Ollama instance locally, everything stays inside your perimeter.</p>
-<p><strong>OpenAI-compatible output:</strong> If you already have code using the OpenAI SDK, switching to LiteLLM proxy is one configuration line. The response format is identical.</p>
+<p><strong>Fully self-hostable:</strong> LiteLLM runs as a Docker container or a plain Python process on your own infrastructure. No data passes through LiteLLM's servers. The proxy runs locally, calls your local Ollama instance locally, and everything stays inside your perimeter.</p>
+<p><strong>OpenAI-compatible output:</strong> If you already have code using the OpenAI SDK, switching to the LiteLLM proxy is one configuration line. The response format is identical.</p>
 <p><strong>Built-in observability:</strong> Every request gets logged with model name, token counts, latency, and estimated cost — even for local models where the cost is $0.</p>
 <p>What LiteLLM is <em>not</em>: it's not a model, doesn't store your data by default, and is not a replacement for Ollama. It sits in front of Ollama as a routing and management layer. Ollama continues to do the actual inference.</p>
 
@@ -640,7 +641,7 @@ router_settings:
   <div class="step-time">~20 min</div>
 </div>
 <p>For sharing with a team or running as a persistent service, Docker is the right deployment model. This step requires <strong>two separate files</strong> in the same folder — <code>docker-compose.yaml</code> for Docker and <code>litellm_config.yaml</code> for LiteLLM. Do not mix their contents into one file.</p>
-<div class="callout callout-warning"><strong>Prerequisite: Docker Desktop must be installed and running.</strong> On macOS, <code>docker compose</code> is part of Docker Desktop — the CLI alone is not enough. Install it with <code>brew install --cask docker</code> and launch the app before proceeding. You should see the whale icon in your menu bar. Alternatively, use <a href="https://github.com/abiosoft/colima" target="_blank">Colima</a> (<code>brew install colima docker docker-compose &amp;&amp; colima start</code>) as a lightweight GUI-free alternative.</div>
+<div class="callout callout-warning"><strong>Prerequisite: Docker Desktop must be installed and running.</strong> On macOS, <code>docker compose</code> is part of Docker Desktop — the CLI alone is not enough. Install it with <code>brew install --cask docker</code> and launch the app before proceeding. You should see the whale icon in your menu bar. Alternatively, use <a href="https://github.com/abiosoft/colima" target="_blank">Colima</a> (<code>brew install colima docker docker-compose &amp;&amp; colima start</code>) as a lightweight, GUI-free option.</div>
 <p>Create a <code>docker-compose.yaml</code>:</p>
 <div class="code-header"><span class="code-lang">yaml — docker-compose.yaml</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
 <pre><code>services:

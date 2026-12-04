@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAG on Your Own Data — Without Sending Anything to the Cloud</title>
+<meta name="description" content="Build a fully local RAG pipeline with Ollama embeddings, Qdrant and LangChain to query your own documents without sending anything to the cloud.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -182,7 +183,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
     <span class="hero-num">Article #3</span>
   </div>
   <h1>RAG on Your Own Data —<br>Without Sending Anything to the Cloud</h1>
-  <p class="hero-subtitle">You have a local LLM. You have a gateway. Now the model knows nothing about your data. RAG is how you fix that — and the entire pipeline runs locally.</p>
+  <p class="hero-subtitle">You have a local LLM. You have a gateway. But the model still knows nothing about your data. RAG is how you fix that — and the entire pipeline runs locally.</p>
   <div class="hero-stats">
     <span class="hero-stat">
       <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -212,7 +213,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
       <span class="time-arrow">→</span>
       <span class="time-step">Chat interface ~20 min</span>
     </div>
-    Ollama (Article #1) and a working venv from Article #2 required before you start.
+    Ollama (Article #1) and a working venv from Article #2 are required before you start.
   </div>
 </div>
 
@@ -660,7 +661,7 @@ Answer:"""</span>)
   <div class="step-title">Interactive Chat Interface</div>
   <div class="step-time">~10 min</div>
 </div>
-<p>For interactive use, a simple command-line loop with a <code>sources</code> command — which is deliberately included for compliance and debugging:</p>
+<p>For interactive use, here's a simple command-line loop with a <code>sources</code> command — deliberately included for compliance and debugging:</p>
 <div class="code-header"><span class="code-lang">python — chat.py</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
 <pre><code><span class="cmt"># chat.py</span>
 <span class="kw">from</span> <span class="var">langchain_core.messages</span> <span class="kw">import</span> <span class="cls">HumanMessage</span>, <span class="cls">AIMessage</span>
@@ -757,7 +758,7 @@ Answer:"""</span>)
 
 <!-- DOCKER COMPOSE -->
 <h2>Complete Docker Compose Setup</h2>
-<p>Combining all three articles, here's a <code>docker-compose.yaml</code> that runs the full stack as a persistent local service. Two files required in the same folder, as in Article #2:</p>
+<p>Combining all three articles, here's a <code>docker-compose.yaml</code> that runs the full stack as a persistent local service. Two files are required in the same folder, as in Article #2:</p>
 <div class="code-header"><span class="code-lang">yaml — docker-compose.yaml</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
 <pre><code>services:
   ollama:
@@ -805,8 +806,8 @@ docker compose exec ollama ollama pull nomic-embed-text</code></pre>
 <h2>What You've Built</h2>
 <p>Across three articles you've assembled a complete local AI data stack:</p>
 <ul>
-  <li>A local LLM serving inference via Ollama (article #1)</li>
-  <li>An LLM gateway with routing, cost tracking, and access control via LiteLLM (article #2)</li>
+  <li>A local LLM serving inference via Ollama (Article #1)</li>
+  <li>An LLM gateway with routing, cost tracking, and access control via LiteLLM (Article #2)</li>
   <li>A document retrieval layer that makes your own data queryable without sending it anywhere (this article)</li>
 </ul>
 <p>Every component — embedding, vector search, language model inference — runs locally. The data flow is end-to-end private and verifiable, not just a policy claim.</p>

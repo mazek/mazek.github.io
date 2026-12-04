@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Local AI Observability — You Can't Trust What You Can't See</title>
+<meta name="description" content="Self-host Langfuse to trace prompts, responses, latency, token usage and quality scores across LiteLLM, LangChain and Python, with all data kept local.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -344,7 +345,7 @@ docker compose up -d</code></pre>
 </div>
 <p>If you have the LiteLLM gateway from Article #2 running, connecting Langfuse requires adding exactly four lines to your <code>litellm_config.yaml</code>. Every request that passes through the gateway will be automatically traced — no changes to any client code:</p>
 
-<div class="code-header"><span class="code-lang">yaml — litellm_config.yaml (add the success_callback section)</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+<div class="code-header"><span class="code-lang">yaml — litellm_config.yaml (add the litellm_settings section)</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
 <pre><code>model_list:
   - model_name: smart
     litellm_params:
@@ -371,7 +372,7 @@ litellm --config litellm_config.yaml --port 4000</code></pre>
 <p>Make a test request through LiteLLM, then open Langfuse at <code>http://localhost:3000</code> → your project → Traces. You should see the request appear within a few seconds with the full prompt, response, model name, latency, and token counts — all automatically captured.</p>
 
 <div class="callout callout-success">
-  <strong>This is the fastest win in this article.</strong> If LiteLLM is already your gateway, you get full observability for every model request — Ollama, vLLM, OpenAI, Anthropic, anything — with five lines of config and zero application code changes.
+  <strong>This is the fastest win in this article.</strong> If LiteLLM is already your gateway, you get full observability for every model request — Ollama, vLLM, OpenAI, Anthropic, anything — with four lines of config and zero application code changes.
 </div>
 
 <!-- STEP 3: PYTHON INSTRUMENTATION -->

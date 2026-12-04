@@ -11,17 +11,17 @@
 
 # Articles live in _data/articles.yml. Add new projects at the END of this list.
 
-- title: "Pyramid builder"
+- title: "Pyramid net builder"
   url: /projects/pyramid-builder.html
-  description: "Pyramid builder."
+  description: "Printable cutting net for any pyramid, regular or skewed: set the base, height, number of sides and apex offset, then print it or download an SVG."
 
-- title: "Cones builder"
+- title: "Bent cone generator"
   url: /projects/cone_generator.html
-  description: "Cone generator."
+  description: "A cone that leans as if bent by the wind, for 3D printing: adjustable shape, live 3D preview and STL export of a single cone or a grid."
 
-- title: "Heksy generator"
+- title: "Heksy — paper hex relief generator"
   url: /projects/heksy-generator.html
-  description: "Parametric hex relief: 3D preview, paper cut sheets (PDF/SVG), 1:1 assembly template and STL files for 3D printing. PL/EN/ES/ZH/AR."
+  description: "Parametric relief made of paper hexagons: 3D preview, cutting sheets (PDF/SVG), a 1:1 assembly template and STL files for 3D printing (PL/EN/ES/ZH/AR)."
 
 - title: "Paper relief — simulator"
   url: /projects/paper-relief.html
@@ -29,7 +29,7 @@
 
 - title: "Ukwiał — 3D-printable kinetic sculpture"
   url: /projects/ukwial.html
-  description: "13 meshing bevel gears with wide concave leaves. Interactive 3D model, STL files, wiring and assembly guide (English / Polish)."
+  description: "13 meshing bevel gears with wide concave leaves. Interactive 3D model, STL files, wiring and assembly guide (EN/PL)."
 
 - title: "Leaf tile generator"
   url: /projects/leaf-generator.html

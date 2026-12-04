@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Your First Local LLM — A Complete Setup Guide</title>
+<meta name="description" content="Install Ollama, pick a model for your hardware and run an open-source LLM entirely on your own machine, with an OpenAI-compatible local API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -1163,7 +1164,7 @@ ollama run llama3.1:8b</code></pre>
 >>> Find all users in my PostgreSQL users table who haven't logged in for 90 days.
 >>> /bye</code></pre>
 
-  <p><strong>Immediately verify GPU usage</strong> — many people run on CPU without realising it and think local AI is just slow:</p>
+  <p><strong>Immediately verify GPU usage</strong> — many people run on CPU without realizing it and think local AI is just slow:</p>
   <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
   <pre class="code-bash"><code>ollama ps
 <span class="cmt"># NAME              ID    SIZE      PROCESSOR    UNTIL
@@ -1299,7 +1300,7 @@ pdftotext internal_report.pdf internal_report.txt</code></pre>
     </div>
   </div>
 
-  <p>For 60–70% of realistic daily AI tasks in a business context, a well-configured local 8B model produces output that is <em>good enough</em>. The remaining 30–40% — tasks that genuinely benefit from GPT-4 class capability — are usually also tasks where external API usage is acceptable or data can be sanitised before sending. That routing decision is exactly what the next article covers.</p>
+  <p>For 60–70% of realistic daily AI tasks in a business context, a well-configured local 8B model produces output that is <em>good enough</em>. The remaining 30–40% — tasks that genuinely benefit from GPT-4-class capability — are usually also tasks where external API usage is acceptable or data can be sanitized before sending. That routing decision is exactly what the next article covers.</p>
 
   <!-- SECTION: TROUBLESHOOTING -->
   <h2>Troubleshooting Common Issues</h2>

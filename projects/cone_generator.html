@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bent Cone Generator</title>
+<meta name="description" content="Design a cone that leans as if bent by the wind and export it as an STL for 3D printing, as a single cone or a grid.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;600;700&display=swap');
@@ -88,6 +89,7 @@
     box-shadow: 0 0 8px var(--accent-glow); cursor: pointer; transition: transform 0.15s;
   }
   input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   input[type="range"]::-moz-range-thumb {
     width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
     border: 2px solid var(--bg); box-shadow: 0 0 8px var(--accent-glow); cursor: pointer;

@@ -369,7 +369,7 @@ footer a:hover { text-decoration: underline; }
   </div>
   <h1>Transistor beat machine</h1>
   <p class="sub" data-l="en">A discrete rhythm machine with a light sensor and LEDs. No microcontroller — just six BC547 transistors, capacitors, resistors and a photoresistor.</p>
-  <p class="sub" data-l="pl">Dyskretna maszyna rytmiczna z sensorem światła i LEDami. Żadnego mikrokontrolera — tylko 6 tranzystorów BC547, kondensatory, rezystory i fotorezystor.</p>
+  <p class="sub" data-l="pl">Dyskretna maszyna rytmiczna z czujnikiem światła i LED-ami. Żadnego mikrokontrolera — tylko 6 tranzystorów BC547, kondensatory, rezystory i fotorezystor.</p>
   <div class="meta">
     <span>6× BC547</span>
     <span><span data-l="en">9V battery</span><span data-l="pl">bateria 9V</span></span>
@@ -443,7 +443,7 @@ footer a:hover { text-decoration: underline; }
   <h2 data-l="en">How an oscillator works</h2>
   <h2 data-l="pl">Jak działa oscylator</h2>
   <p data-l="en">An oscillator is a circuit that produces a repeating signal from nothing but a DC supply. Two transistors, each trying to switch the other off — that is the whole trick. Click through the steps below to see the cycle.</p>
-  <p data-l="pl">Oscylator to układ, który generuje powtarzający się sygnał z niczego poza zasilaniem stałoprądowym. Dwa tranzystory, z których każdy próbuje wyłączyć drugi — to cała sztuczka. Kliknij poniżej żeby zobaczyć cykl krok po kroku.</p>
+  <p data-l="pl">Oscylator to układ, który generuje powtarzający się sygnał z niczego poza zasilaniem stałoprądowym. Dwa tranzystory, z których każdy próbuje wyłączyć drugi — to cała sztuczka. Kliknij kolejne kroki poniżej, żeby zobaczyć cały cykl.</p>
 
   <div class="stepper" id="osc-stepper">
     <div class="stepper-pills" id="osc-pills"></div>
@@ -489,7 +489,7 @@ footer a:hover { text-decoration: underline; }
         <line class="wire" x1="160" y1="150" x2="290" y2="150"/>
         <line x1="290" y1="136" x2="290" y2="164" stroke="var(--accent)" stroke-width="2.5"/>
         <line x1="300" y1="136" x2="300" y2="164" stroke="var(--accent)" stroke-width="2.5"/>
-        <text class="lbl" x="295" y="128" text-anchor="middle">C1 2.2uF</text>
+        <text class="lbl" x="295" y="128" text-anchor="middle">C1 2.2µF</text>
         <line class="wire" x1="300" y1="150" x2="420" y2="150"/>
         <circle cx="160" cy="150" r="3" class="comp-fill"/>
         <circle cx="420" cy="150" r="3" class="comp-fill"/>
@@ -497,7 +497,7 @@ footer a:hover { text-decoration: underline; }
         <line class="wire" x1="480" y1="200" x2="370" y2="200"/>
         <line x1="370" y1="186" x2="370" y2="214" stroke="var(--accent)" stroke-width="2.5"/>
         <line x1="360" y1="186" x2="360" y2="214" stroke="var(--accent)" stroke-width="2.5"/>
-        <text class="lbl" x="365" y="232" text-anchor="middle">C2 2.2uF</text>
+        <text class="lbl" x="365" y="232" text-anchor="middle">C2 2.2µF</text>
         <line class="wire" x1="360" y1="200" x2="260" y2="200"/>
         <circle cx="480" cy="200" r="3" class="comp-fill"/>
         <circle cx="260" cy="200" r="3" class="comp-fill"/>
@@ -528,7 +528,7 @@ footer a:hover { text-decoration: underline; }
   <h2 data-l="en">Full schematic</h2>
   <h2 data-l="pl">Pełny schemat</h2>
   <p data-l="en">Four functional blocks: a clock oscillator (~2–8 Hz), a tone oscillator (~200–2000 Hz, set by the LDR), a beat switch (Q6) that turns the tone oscillator and the LEDs on and off in rhythm, and an output stage (Q5) that drives the speaker. Everything runs on 9V.</p>
-  <p data-l="pl">Cztery bloki funkcjonalne: oscylator zegara (~2–8 Hz), oscylator tonu (~200–2000 Hz z LDR), klucz rytmu (Q6), który w takt włącza oscylator tonu i LEDy, oraz stopień wyjściowy (Q5) sterujący głośnikiem. Wszystko na 9V.</p>
+  <p data-l="pl">Cztery bloki funkcjonalne: oscylator zegara (~2–8 Hz), oscylator tonu (~200–2000 Hz z LDR), klucz rytmu (Q6), który w takt włącza oscylator tonu i LED-y, oraz stopień wyjściowy (Q5) sterujący głośnikiem. Wszystko na 9V.</p>
 
   <div class="schematic-wrap">
     <svg viewBox="0 0 680 600">
@@ -569,14 +569,14 @@ footer a:hover { text-decoration: underline; }
       <line class="wire" x1="173" y1="115" x2="210" y2="115"/>
       <circle cx="70" cy="115" r="2" class="comp-fill"/>
       <circle cx="210" cy="115" r="2" class="comp-fill"/>
-      <text class="lbl-val" x="170" y="106" text-anchor="middle">C1 2.2uF</text>
+      <text class="lbl-val" x="170" y="106" text-anchor="middle">C1 2.2µF</text>
       <line class="wire" x1="270" y1="140" x2="173" y2="140"/>
       <line x1="173" y1="134" x2="173" y2="146" stroke="var(--accent)" stroke-width="2"/>
       <line x1="167" y1="134" x2="167" y2="146" stroke="var(--accent)" stroke-width="2"/>
       <line class="wire" x1="167" y1="140" x2="130" y2="140"/>
       <circle cx="270" cy="140" r="2" class="comp-fill"/>
       <circle cx="130" cy="140" r="2" class="comp-fill"/>
-      <text class="lbl-val" x="170" y="156" text-anchor="middle">C2 2.2uF</text>
+      <text class="lbl-val" x="170" y="156" text-anchor="middle">C2 2.2µF</text>
       <line class="wire" x1="70" y1="215" x2="270" y2="215"/>
       <text class="lbl-val" x="170" y="234" text-anchor="middle">GND</text>
       <line class="wire" x1="270" y1="115" x2="300" y2="115"/>
@@ -716,14 +716,14 @@ footer a:hover { text-decoration: underline; }
 
       <!-- Notes -->
       <text class="note" x="20" y="502" data-l="en">On each beat Q6 switches on the tone oscillator and the LEDs. VOL, speaker and battery are off-board.</text>
-      <text class="note" x="20" y="502" data-l="pl">Na każdy takt Q6 włącza oscylator tonu i LEDy. VOL, głośnik i bateria są poza płytką.</text>
+      <text class="note" x="20" y="502" data-l="pl">Na każdy takt Q6 włącza oscylator tonu i LED-y. VOL, głośnik i bateria są poza płytką.</text>
 
       <!-- Formula -->
       <rect x="20" y="520" width="640" height="60" rx="8" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.5"/>
       <text class="section-lbl" x="34" y="542" data-l="en">Oscillator frequency</text>
       <text class="section-lbl" x="34" y="542" data-l="pl">Częstotliwość oscylatora</text>
       <text class="lbl" x="34" y="562">f = 1 / (0.69 × C × (Ra + Rb))   ·   Ra = Rb = R → f ≈ 1 / (1.4 × R × C)</text>
-      <text class="lbl-val" x="34" y="574">Clock: R3=R4=100k, C=2.2uF → ~3.3 Hz     Tone: LDR(1k–100k) + R8 10k, C=68nF → ~190–1900 Hz</text>
+      <text class="lbl-val" x="34" y="574">Clock: R3=R4=100k, C=2.2µF → ~3.3 Hz     Tone: LDR(1k–100k) + R8 10k, C=68nF → ~190–1900 Hz</text>
     </svg>
   </div>
 </div>
@@ -737,7 +737,7 @@ footer a:hover { text-decoration: underline; }
   <h2 data-l="en">Parts list</h2>
   <h2 data-l="pl">Lista części</h2>
   <p data-l="en">Everything is available from TME or Botland (Polish electronics shops). Cost: about 15–20 PLN (≈ €4–5).</p>
-  <p data-l="pl">Wszystko dostępne w TME lub Botland. Koszt: około 15–20 PLN.</p>
+  <p data-l="pl">Wszystko jest dostępne w TME lub Botlandzie. Koszt: około 15–20 PLN.</p>
   <table class="bom-table">
     <thead><tr><th><span data-l="en">Part</span><span data-l="pl">Element</span></th><th><span data-l="en">Value</span><span data-l="pl">Wartość</span></th><th><span data-l="en">Qty</span><span data-l="pl">Szt.</span></th><th><span data-l="en">Notes</span><span data-l="pl">Uwagi</span></th></tr></thead>
     <tbody>
@@ -748,7 +748,7 @@ footer a:hover { text-decoration: underline; }
       <tr><td>R9,R10</td><td>4.7k</td><td>2</td><td><span data-l="en">base resistors of Q6, Q5</span><span data-l="pl">rezystory bazowe Q6, Q5</span></td></tr>
       <tr><td>R11,R12</td><td>330Ω</td><td>2</td><td><span data-l="en">LED current limiting</span><span data-l="pl">ogranicznik prądu LED</span></td></tr>
       <tr><td>R13</td><td>100Ω</td><td>1</td><td><span data-l="en">in series with the speaker</span><span data-l="pl">szeregowo z głośnikiem</span></td></tr>
-      <tr><td>C1,C2</td><td>2.2uF</td><td>2</td><td><span data-l="en">electrolytic, 16V+, mind the polarity!</span><span data-l="pl">elektrolityczne, 16V+, polaryzacja!</span></td></tr>
+      <tr><td>C1,C2</td><td>2.2µF</td><td>2</td><td><span data-l="en">electrolytic, 16V+, mind the polarity!</span><span data-l="pl">elektrolityczne, 16V+, polaryzacja!</span></td></tr>
       <tr><td>C3,C4</td><td>68nF</td><td>2</td><td><span data-l="en">ceramic or film (683)</span><span data-l="pl">ceramiczne lub foliowe (683)</span></td></tr>
       <tr><td>C5</td><td>100nF</td><td>1</td><td><span data-l="en">ceramic (104), couples the tone to VOL</span><span data-l="pl">ceramiczny (104), sprzęga ton z VOL</span></td></tr>
       <tr><td>LDR</td><td>GL5528</td><td>1</td><td><span data-l="en">photoresistor 1k–100k, to +9V</span><span data-l="pl">fotorezystor 1k–100k, do +9V</span></td></tr>
@@ -774,20 +774,20 @@ footer a:hover { text-decoration: underline; }
   <h3 data-l="en">Assembly order</h3>
   <h3 data-l="pl">Kolejność montażu</h3>
   <p data-l="en">Cut a 30×16-hole board. Make all 10 copper track cuts first (see the PDF; 3mm drill bit, turned by hand). Check every cut with a multimeter. Then solder from the lowest parts up: jumpers, resistors, ceramic capacitors, transistors, electrolytics, LEDs, LDR, potentiometer, connectors.</p>
-  <p data-l="pl">Wytnij płytkę 30×16 otworów. Najpierw zrób wszystkie 10 przecięć ścieżek miedzianych (patrz PDF; wiertło 3mm, ręcznie). Sprawdź każde cięcie miernikiem. Potem lutuj od najniższych elementów: zworki, rezystory, kondensatory ceramiczne, tranzystory, elektrolityczne, LEDy, LDR, potencjometr, złącza.</p>
+  <p data-l="pl">Wytnij płytkę 30×16 otworów. Najpierw zrób wszystkie 10 przecięć ścieżek miedzianych (patrz PDF; wiertło 3mm, ręcznie). Sprawdź każde cięcie miernikiem. Potem lutuj od najniższych elementów: zworki, rezystory, kondensatory ceramiczne, tranzystory, elektrolityczne, LED-y, LDR, potencjometr, złącza.</p>
 
   <h3 data-l="en">BC547 transistor</h3>
   <h3 data-l="pl">Tranzystor BC547</h3>
   <p data-l="en">Pinout (flat side facing you): E–B–C from left to right. The 2N2222 (TO-92) is the same, but always check the datasheet for your exact part.</p>
-  <p data-l="pl">Pinout (płaską stroną do siebie): E–B–C od lewej do prawej. Przy 2N2222 (TO-92) jest tak samo, ale zawsze sprawdź datasheet swojego konkretnego egzemplarza.</p>
+  <p data-l="pl">Wyprowadzenia (płaską stroną do siebie): E–B–C od lewej do prawej. Przy 2N2222 (TO-92) jest tak samo, ale zawsze sprawdź notę katalogową swojego konkretnego elementu.</p>
 
   <h3 data-l="en">Modifications</h3>
   <h3 data-l="pl">Modyfikacje</h3>
-  <p data-l="en">Tempo control: replace R3+R4 with a dual-gang 220k potentiometer, with a 22k resistor in series on each half so the base never connects straight to +9V (about 1.5–15 Hz with 2.2uF). Tone range: change C3/C4 — larger = lower, smaller = higher. More LEDs: parallel LED+resistor pairs on the collector of Q6. Tremolo effect: a third astable multivibrator (~5 Hz) feeding the volume pot.</p>
-  <p data-l="pl">Regulacja tempa: zamień R3+R4 na podwójny potencjometr 220k z rezystorem 22k szeregowo na każdej połówce, żeby baza nigdy nie była zwarta wprost do +9V (ok. 1,5–15 Hz przy 2,2uF). Zakres tonu: zmień C3/C4 — większe = niższy, mniejsze = wyższy. Więcej LEDów: równoległe pary LED+rezystor na kolektorze Q6. Efekt tremolo: trzeci multiwibrator astabilny (~5 Hz) podłączony do potencjometru głośności.</p>
+  <p data-l="en">Tempo control: replace R3+R4 with a dual-gang 220k potentiometer, with a 22k resistor in series on each half so the base never connects straight to +9V (about 1.5–15 Hz with 2.2µF). Tone range: change C3/C4 — larger = lower, smaller = higher. More LEDs: parallel LED+resistor pairs on the collector of Q6. Tremolo effect: a third astable multivibrator (~5 Hz) feeding the volume pot.</p>
+  <p data-l="pl">Regulacja tempa: zamień R3+R4 na podwójny potencjometr 220k z rezystorem 22k szeregowo na każdej połówce, żeby baza nigdy nie była zwarta wprost do +9V (ok. 1,5–15 Hz przy 2,2µF). Zakres tonu: zmień C3/C4 — większe = niższy, mniejsze = wyższy. Więcej LED-ów: równoległe pary LED+rezystor na kolektorze Q6. Efekt tremolo: trzeci multiwibrator astabilny (~5 Hz) podłączony do potencjometru głośności.</p>
 
   <button class="print-btn" onclick="window.print()"><span data-l="en">Print page</span><span data-l="pl">Drukuj stronę</span></button>
-  <a class="print-btn" href="beat-machine-stripboard.pdf" download style="text-decoration:none;margin-left:8px"><span data-l="en">Download stripboard layout (PDF)</span><span data-l="pl">Pobierz layout stripboard (PDF)</span></a>
+  <a class="print-btn" href="beat-machine-stripboard.pdf" download style="text-decoration:none;margin-left:8px"><span data-l="en">Download stripboard layout (PDF)</span><span data-l="pl">Pobierz układ płytki stripboard (PDF)</span></a>
 </div>
 </section>
 
@@ -922,19 +922,19 @@ footer a:hover { text-decoration: underline; }
      desc:"Układ jest symetryczny — dwa identyczne tranzystory, dwa identyczne rezystory, dwa identyczne kondensatory, sprzężone na krzyż. Ale symetria nie może się utrzymać. Najmniejsza różnica w parametrach komponentów powoduje, że jeden tranzystor włącza się ułamek nanosekundy wcześniej. To łamie pat."},
     {title:"Q1 włącza się",titleEn:"Q1 turns on",descEn:"Q1 wins the race and turns on. Current flows from +9V through R1 and Q1 to ground. The voltage at the collector of Q1 drops to almost 0V. That sudden drop passes through capacitor C1 to the base of Q2, pulling it down. Q2 is forced off.",q1:"ON",q2:"OFF",q1c:"var(--teal-l)",q2c:"",
      f1:"M160 40 L160 380",f2:"",
-     desc:"Q1 wygrywa wyścig i włącza się. Prąd płynie z +9V przez R1, przez Q1 do masy. Napięcie na kolektorze Q1 spada do prawie 0V. Ten nagły spadek przechodzi przez kondensator C1 do bazy Q2, ciągnąc ją w dół. Q2 jest zmuszony do wyłączenia."},
+     desc:"Q1 wygrywa wyścig i włącza się. Prąd płynie z +9V przez R1 i Q1 do masy. Napięcie na kolektorze Q1 spada do prawie 0V. Ten nagły spadek przechodzi przez kondensator C1 do bazy Q2, ciągnąc ją w dół. Q2 jest zmuszony do wyłączenia."},
     {title:"C1 przenosi spadek",titleEn:"C1 carries the drop",descEn:"Capacitor C1 sits between the collector of Q1 and the base of Q2. When the collector of Q1 falls to 0V, C1 passes that voltage change straight to the base of Q2 — pulling it negative. A transistor with a negative base is firmly off. This is cross-coupling — the heart of the oscillator.",q1:"ON",q2:"OFF",q1c:"var(--teal-l)",q2c:"var(--coral-l)",
      f1:"M160 150 L420 150 L420 280",f2:"",
-     desc:"Kondensator C1 siedzi między kolektorem Q1 a bazą Q2. Gdy kolektor Q1 spada do 0V, C1 przekazuje tę zmianę napięcia bezpośrednio na bazę Q2 — ciągnąc ją w ujemne. Tranzystor z ujemną bazą jest twardo wyłączony. To jest sprzężenie krzyżowe — serce oscylatora."},
-    {title:"C1 ładuje się przez R4",titleEn:"C1 charges through R4",descEn:"Now C1 starts charging from +9V through R4 (100k). This is the timing element — the RC time constant. The voltage at the base of Q2 slowly rises from negative towards positive. R4 (100k) and C1 (2.2uF) set how long it takes: t ≈ 0.7 × R × C = 0.7 × 100k × 2.2uF ≈ 0.15 seconds. That is half of your beat interval.",q1:"ON",q2:"OFF",q1c:"var(--teal-l)",q2c:"var(--coral-l)",
+     desc:"Kondensator C1 siedzi między kolektorem Q1 a bazą Q2. Gdy kolektor Q1 spada do 0V, C1 przekazuje tę zmianę napięcia bezpośrednio na bazę Q2 — ściągając ją poniżej zera. Tranzystor z ujemną bazą jest twardo wyłączony. To jest sprzężenie krzyżowe — serce oscylatora."},
+    {title:"C1 ładuje się przez R4",titleEn:"C1 charges through R4",descEn:"Now C1 starts charging from +9V through R4 (100k). This is the timing element — the RC time constant. The voltage at the base of Q2 slowly rises from negative towards positive. R4 (100k) and C1 (2.2µF) set how long it takes: t ≈ 0.7 × R × C = 0.7 × 100k × 2.2µF ≈ 0.15 seconds. That is half of your beat interval.",q1:"ON",q2:"OFF",q1c:"var(--teal-l)",q2c:"var(--coral-l)",
      f1:"M420 40 L420 150",f2:"",
-     desc:"Teraz C1 zaczyna się ładować przez R4 (100k) z +9V. To jest element czasowy — stała czasowa RC. Napięcie na bazie Q2 powoli rośnie od ujemnego w stronę dodatniego. R4 (100k) i C1 (2.2uF) wyznaczają, ile to trwa: t ≈ 0.7 × R × C = 0.7 × 100k × 2.2uF ≈ 0.15 sekundy. To połowa interwału beatu."},
+     desc:"Teraz C1 zaczyna się ładować przez R4 (100k) z +9V. To jest element czasowy — stała czasowa RC. Napięcie na bazie Q2 powoli rośnie od ujemnego w stronę dodatniego. R4 (100k) i C1 (2,2µF) wyznaczają, ile to trwa: t ≈ 0,7 × R × C = 0,7 × 100k × 2,2µF ≈ 0,15 sekundy. To połowa odstępu między uderzeniami."},
     {title:"Q2 się włącza — flip!",titleEn:"Q2 turns on — flip!",descEn:"Once C1 has charged enough, the base of Q2 reaches ~0.6V and Q2 snaps on. Its collector drops to 0V. Now C2 carries that drop to the base of Q1 — forcing Q1 off. The whole situation reverses. C2 starts charging through R3 and the cycle repeats in the other direction.",q1:"OFF",q2:"ON",q1c:"var(--coral-l)",q2c:"var(--teal-l)",
      f1:"",f2:"M480 40 L480 380",
-     desc:"Gdy C1 naładuje się wystarczająco, baza Q2 osiąga ~0.6V i Q2 przeskakuje na ON. Jego kolektor spada do 0V. Teraz C2 przenosi ten spadek na bazę Q1 — zmuszając Q1 do wyłączenia. Cała sytuacja się odwraca. C2 zaczyna się ładować przez R3 i cykl powtórzy się w odwrotnym kierunku."},
-    {title:"Ciągła oscylacja",titleEn:"Continuous oscillation",descEn:"The circuit flips back and forth forever. Each half lasts ~0.7 × R × C seconds. With 100k and 2.2uF that is ~0.15s per half, so a full cycle every ~0.3s — about 3.3 beats per second. Drop C to 68nF and R to 11k–110k (as in the tone oscillator) and you get hundreds to thousands of cycles per second — an audible tone.",q1:"ON / OFF",q2:"OFF / ON",q1c:"var(--amber-l)",q2c:"var(--amber-l)",
+     desc:"Gdy C1 naładuje się wystarczająco, baza Q2 osiąga ~0,6V i Q2 przeskakuje na ON. Jego kolektor spada do 0V. Teraz C2 przenosi ten spadek na bazę Q1 — zmuszając Q1 do wyłączenia. Cała sytuacja się odwraca. C2 zaczyna się ładować przez R3 i cykl powtarza się w odwrotnym kierunku."},
+    {title:"Ciągła oscylacja",titleEn:"Continuous oscillation",descEn:"The circuit flips back and forth forever. Each half lasts ~0.7 × R × C seconds. With 100k and 2.2µF that is ~0.15s per half, so a full cycle every ~0.3s — about 3.3 beats per second. Drop C to 68nF and R to 11k–110k (as in the tone oscillator) and you get hundreds to thousands of cycles per second — an audible tone.",q1:"ON / OFF",q2:"OFF / ON",q1c:"var(--amber-l)",q2c:"var(--amber-l)",
      f1:"M160 150 L420 150",f2:"M480 200 L260 200",
-     desc:"Układ przerzuca się w kółko, w nieskończoność. Każda połówka trwa ~0.7 × R × C sekund. Przy 100k i 2.2uF to ~0.15s na połówkę, czyli pełny cykl co ~0.3s — ok. 3.3 uderzenia na sekundę. Zmniejsz C do 68nF i R do 11k–110k (jak w oscylatorze tonu) i dostaniesz setki do tysięcy cykli na sekundę — słyszalny dźwięk."}
+     desc:"Układ przerzuca się w kółko, w nieskończoność. Każda połówka trwa ~0,7 × R × C sekund. Przy 100k i 2,2µF to ~0,15s na połówkę, czyli pełny cykl co ~0,3s — ok. 3,3 uderzenia na sekundę. Zmniejsz C do 68nF i R do 11k–110k (jak w oscylatorze tonu) i dostaniesz setki do tysięcy cykli na sekundę — słyszalny dźwięk."}
   ];
   let cur=0;
   const pills=document.getElementById('osc-pills');

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MCP Protocol Explained — How AI Agents Securely Access Your Data</title>
+<meta name="description" content="Build a local MCP server in Python that gives AI agents controlled, auditable access to your files and database, and connect it to Claude Desktop or Ollama.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -222,7 +223,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 
 <!-- PROBLEM -->
 <h2>The Problem RAG Doesn't Solve</h2>
-<p>After Articles #1–3, you have a local LLM that can answer questions about your documents. That's genuinely useful. But it has a fundamental limitation: it only knows what you indexed at indexing time.</p>
+<p>After Articles #1–3, you have a local LLM that can answer questions about your documents. That's genuinely useful. But it has a fundamental limitation: it only knows what was in your documents when you indexed them.</p>
 <p>Ask it "What is the current balance in our marketing budget?" and it retrieves whatever was in the last document you indexed — which might be from three months ago. Ask it to "Create a ticket for this bug in our project tracker" and it can't — RAG is read-only, and the document index is just a snapshot.</p>
 <p>What you actually want is an AI agent that can:</p>
 <ul>
@@ -707,7 +708,7 @@ What's the average salary in the Engineering department?</code></pre>
 <!-- DATA SOVEREIGNTY NOTE -->
 <h2>MCP and Data Sovereignty</h2>
 <p>An important clarification for regulated environments: when Claude Desktop calls your local MCP server, the tool <em>results</em> are sent back to Anthropic's Claude API as part of the conversation — that's how the model can incorporate them into its response. The raw contents of your database or files do flow through the API.</p>
-<p>If your data cannot leave your perimeter under any circumstances, the architecture changes: you need a locally-hosted AI (Ollama from Articles #1–2) as the MCP client rather than Claude Desktop. This is exactly the configuration the next section covers — connecting your MCP server to a local Ollama model via LangChain or LiteLLM, so zero data leaves your machine at any step.</p>
+<p>If your data cannot leave your perimeter under any circumstances, the architecture changes: you need a locally hosted AI (Ollama from Articles #1–2) as the MCP client rather than Claude Desktop. This is exactly the configuration the next section covers — connecting your MCP server to a local Ollama model via LangChain or LiteLLM, so zero data leaves your machine at any step.</p>
 
 <!-- STEP 6: LOCAL AGENT -->
 <div class="step-header">
@@ -715,7 +716,7 @@ What's the average salary in the Engineering department?</code></pre>
   <div class="step-title">Using Your MCP Server With a Local Agent</div>
   <div class="step-time">~10 min</div>
 </div>
-<p>To keep everything fully local, connect your MCP server to Ollama via the MCP Python SDK's client interface. Install the additional dependency:</p>
+<p>To keep everything fully local, connect your MCP server to Ollama via the MCP Python SDK's client interface. Install the additional dependencies:</p>
 <div class="code-header"><span class="code-lang">bash</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
 <pre><code>pip install "mcp[cli]" langchain-ollama langchain-mcp-adapters</code></pre>
 

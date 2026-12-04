@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Running Open Source Models at Scale — vLLM vs. Ollama vs. LM Studio</title>
+<meta name="description" content="When Ollama isn't enough: how vLLM, Ollama and LM Studio compare on throughput, hardware and setup, and how to choose an inference engine for your team.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -214,7 +215,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <!-- WHEN OLLAMA ISN'T ENOUGH -->
 <h2>When Ollama Isn't Enough</h2>
 <p>Ollama is the right tool for getting started. One command, model running, API available. For a single developer running local experiments, it's close to perfect.</p>
-<p>The problem appears at scale. By default Ollama processes requests sequentially — it handles one request at a time, queuing everything else. It has a <code>OLLAMA_NUM_PARALLEL</code> setting that allows some concurrency, but it doesn't change the underlying architecture: Ollama allocates GPU memory statically per model load, which limits how many requests it can genuinely parallelize.</p>
+<p>The problem appears at scale. By default Ollama processes requests sequentially — it handles one request at a time, queuing everything else. It has an <code>OLLAMA_NUM_PARALLEL</code> setting that allows some concurrency, but it doesn't change the underlying architecture: Ollama allocates GPU memory statically per model load, which limits how many requests it can genuinely parallelize.</p>
 <p>The numbers make this concrete. In a controlled benchmark on the same hardware, Ollama peaked at around <strong>41 tokens per second</strong> total throughput under concurrent load. vLLM — with the same model on the same GPU — hit <strong>793 tokens per second</strong>. That's not a marginal difference. That's the difference between a service that can handle your team and one that collapses under ten simultaneous users.</p>
 <p>This article explains why that gap exists, when it matters, and how to make the right choice for your situation.</p>
 
@@ -261,10 +262,10 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <h3>The memory problem: PagedAttention</h3>
 <p>When a language model processes a request, it builds a "KV cache" — a growing table of attention keys and values for every token generated so far. Traditional inference engines pre-allocate a large contiguous block of GPU memory for this cache for each request, sized for the maximum possible output length. Most of that memory sits empty for most of the request's lifetime, and it can't be used for anything else.</p>
 <p>vLLM's core innovation, <strong>PagedAttention</strong>, borrows a concept from operating system virtual memory. Instead of one big block, it divides the KV cache into small fixed-size pages and allocates them on demand — exactly like an OS pages memory to disk. The result: near-zero memory waste, which means more requests can fit on the same GPU simultaneously, which means higher throughput.</p>
-<p>Ollama allocates GPU memory statically per model load. It works fine for one or two simultaneous users. Under ten concurrent users, the memory ceiling hits and throughput plateaus.</p>
+<p>Ollama allocates GPU memory statically per model load. It works fine for one or two simultaneous users. With ten concurrent users, the memory ceiling hits and throughput plateaus.</p>
 
 <h3>The scheduling problem: Continuous batching</h3>
-<p>Traditional batching waits for a full batch of requests to arrive, processes them all together, and starts the next batch. If one request in the batch takes twice as long, every other request in the batch waits. GPU sits idle between batches.</p>
+<p>Traditional batching waits for a full batch of requests to arrive, processes them all together, and starts the next batch. If one request in the batch takes twice as long, every other request in the batch waits. The GPU sits idle between batches.</p>
 <p>vLLM uses <strong>continuous batching</strong>: new requests are inserted into the processing pipeline at every single iteration — not between batches. When a request finishes generating a token, that freed GPU capacity is immediately filled with the next waiting request. No idle time, no waiting for batch windows.</p>
 <p>These two features together explain why vLLM's throughput scales almost linearly with concurrent users until GPU saturation, while Ollama's throughput hits a ceiling quickly.</p>
 
@@ -360,7 +361,7 @@ pip install vllm
 python -c <span class="str">"import torch; print(torch.cuda.get_device_name(0))"</span></code></pre>
 
 <div class="code-header"><span class="code-lang">bash — start the server</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
-<pre><code><span class="cmt"># Serve llama3.1:8b — downloads from HuggingFace on first run</span>
+<pre><code><span class="cmt"># Serve llama3.1:8b — downloads from Hugging Face on first run</span>
 <span class="cmt"># Server starts on http://localhost:8000 with OpenAI-compatible API</span>
 vllm serve meta-llama/Llama-3.1-8B-Instruct
 
@@ -407,7 +408,7 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 2</code></pr
       api_key: not-needed</code></pre>
 
 <div class="callout callout-success">
-  <strong>First startup is slow.</strong> vLLM downloads model weights from HuggingFace (several GB) and then compiles CUDA kernels — this can take 10–30 minutes on first run. Subsequent starts from the same machine are fast because the weights are cached in <code>~/.cache/huggingface/</code> and the compiled kernels are reused.
+  <strong>First startup is slow.</strong> vLLM downloads model weights from Hugging Face (several GB) and then compiles CUDA kernels — this can take 10–30 minutes on first run. Subsequent starts from the same machine are fast because the weights are cached in <code>~/.cache/huggingface/</code> and the compiled kernels are reused.
 </div>
 
 <!-- KEY VLLM FLAGS -->
@@ -434,7 +435,7 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 2</code></pr
   <li><strong>Apple Silicon Macs</strong> where you want a polished native experience without Docker or Python setup</li>
   <li><strong>Quick prototyping</strong> where you want to test a model before deciding whether to add it to your Ollama or vLLM stack</li>
 </ul>
-<p>LM Studio also exposes an OpenAI-compatible API on port 1234 when you start its server mode. For single-user access to a locally-running model from code, it's perfectly viable. For anything serving multiple users simultaneously, its throughput characteristics are similar to Ollama — respectable for one person, insufficient for a team.</p>
+<p>LM Studio also exposes an OpenAI-compatible API on port 1234 when you start its server mode. For single-user access to a locally running model from code, it's perfectly viable. For anything serving multiple users simultaneously, its throughput characteristics are similar to Ollama — respectable for one person, insufficient for a team.</p>
 <p>Download it at <a href="https://lmstudio.ai" target="_blank">lmstudio.ai</a>. No install commands, no configuration files — just download, open, and start chatting.</p>
 
 <!-- COMPARISON TABLE -->
@@ -483,8 +484,8 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 2</code></pr
     <tr>
       <td><strong>Model source</strong></td>
       <td>Ollama Hub (curated)</td>
-      <td>HuggingFace (any model)</td>
-      <td>HuggingFace + built-in</td>
+      <td>Hugging Face (any model)</td>
+      <td>Hugging Face + built-in</td>
     </tr>
     <tr>
       <td><strong>PagedAttention</strong></td>
@@ -615,7 +616,7 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 2</code></pr
 <p>If your GPU has less VRAM than the model requires, quantization is the answer. vLLM supports AWQ and GPTQ quantization natively, which reduce model size by roughly half with only a modest quality reduction:</p>
 
 <div class="code-header"><span class="code-lang">bash — serving a quantized model</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
-<pre><code><span class="cmt"># AWQ (recommended) — use a pre-quantized model from HuggingFace</span>
+<pre><code><span class="cmt"># AWQ (recommended) — use a pre-quantized model from Hugging Face</span>
 <span class="cmt"># Search for "AWQ" variants of your target model on huggingface.co</span>
 vllm serve TheBloke/Llama-3-8B-Instruct-AWQ --quantization awq
 
@@ -637,11 +638,11 @@ vllm serve meta-llama/Llama-3.1-8B-Instruct \
   </div>
   <div class="trouble-item">
     <div class="trouble-q" onclick="toggleTrouble(this)">First startup takes 20+ minutes and seems stuck<span class="trouble-chevron">▼</span></div>
-    <div class="trouble-a">Normal on first run. vLLM is downloading model weights from HuggingFace (can be 5–15 GB) and then compiling CUDA kernels. You'll see "Loading weights" followed by "Capturing CUDA graphs". Both steps are slow the first time. Subsequent starts from the same machine complete in 1–3 minutes. Watch progress with <code>watch -n1 nvidia-smi</code> — GPU utilization will spike during CUDA compilation.</div>
+    <div class="trouble-a">Normal on first run. vLLM is downloading model weights from Hugging Face (can be 5–15 GB) and then compiling CUDA kernels. You'll see "Loading weights" followed by "Capturing CUDA graphs". Both steps are slow the first time. Subsequent starts from the same machine complete in 1–3 minutes. Watch progress with <code>watch -n1 nvidia-smi</code> — GPU utilization will spike during CUDA compilation.</div>
   </div>
   <div class="trouble-item">
-    <div class="trouble-q" onclick="toggleTrouble(this)">Access to model gated — 401 error downloading from HuggingFace<span class="trouble-chevron">▼</span></div>
-    <div class="trouble-a">Models like Llama 3.1 require accepting a license on HuggingFace and providing an access token. Go to <a href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct" target="_blank">the model page</a>, accept the terms, then create an access token at huggingface.co/settings/tokens. Pass it as: <code>HF_TOKEN=hf_... vllm serve meta-llama/Llama-3.1-8B-Instruct</code>. Alternatively, use non-gated models like <code>Qwen/Qwen2.5-7B-Instruct</code> which require no token.</div>
+    <div class="trouble-q" onclick="toggleTrouble(this)">Gated model access — 401 error downloading from Hugging Face<span class="trouble-chevron">▼</span></div>
+    <div class="trouble-a">Models like Llama 3.1 require accepting a license on Hugging Face and providing an access token. Go to <a href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct" target="_blank">the model page</a>, accept the terms, then create an access token at huggingface.co/settings/tokens. Pass it as: <code>HF_TOKEN=hf_... vllm serve meta-llama/Llama-3.1-8B-Instruct</code>. Alternatively, use non-gated models like <code>Qwen/Qwen2.5-7B-Instruct</code> which require no token.</div>
   </div>
   <div class="trouble-item">
     <div class="trouble-q" onclick="toggleTrouble(this)">Ollama is still slow even after setting OLLAMA_NUM_PARALLEL<span class="trouble-chevron">▼</span></div>

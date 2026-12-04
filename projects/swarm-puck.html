@@ -107,25 +107,25 @@ html[lang="en"] [data-l="pl"],html[lang="pl"] [data-l="en"]{display:none!importa
 <section>
   <h2>Jak to działa</h2>
   <p>Sześć czujników VL53L0X siedzi co 60° na obwodzie, za oknami w ściance, i każdy mierzy odległość w swoim sektorze. Firmware sumuje sześć odczytów w wektor odpychania — czujnik, który widzi coś blisko, popycha krążek w przeciwną stronę, tym mocniej, im bliżej — i kieruje napędem różnicowym wzdłuż niego. Poniżej dystansu krytycznego (7 cm) przejmuje twardy override: pełna moc wstecz na ułamek sekundy, niezależnie od warstwy proporcjonalnej.</p>
-  <p>Nad każdym czujnikiem jest piksel WS2812B, który z bliskością przechodzi z zieleni w czerwień, a mały głośnik I2S gra czysty sinus, którego wysokość i głośność rosną, im bliżej najbliższa przeszkoda. Dźwięk jest syntezowany w osobnym zadaniu na drugim rdzeniu ESP32, więc jest płynny, choć pełny przegląd czujników trwa dziesiątki milisekund.</p>
+  <p>Nad każdym czujnikiem jest piksel WS2812B, który z bliskością przechodzi z zieleni w czerwień, a mały głośnik I2S gra czysty sinus, którego wysokość i głośność rosną, im bliżej jest najbliższa przeszkoda. Dźwięk jest syntezowany w osobnym zadaniu na drugim rdzeniu ESP32, więc jest płynny, choć pełny przegląd czujników trwa dziesiątki milisekund.</p>
   <div class="facts">
     <div><b>Ø120 mm</b><span>korpus; Ø146 mm ze spódnicą kół</span></div>
     <div><b>6 × ToF</b><span>360°, co 60°</span></div>
-    <div><b>2 + 1</b><span>koła napędowe N20 + kółko samonastawne</span></div>
+    <div><b>2 + 1</b><span>koła napędowe N20 + kulka podporowa</span></div>
     <div><b>ESP32</b><span>WiFi na pokładzie, bez własnej płytki PCB</span></div>
     <div><b>50 × 50 mm</b><span>znacznik ArUco na pokrywie</span></div>
   </div>
 </section>
 <section>
   <h2>Części (jeden krążek)</h2>
-  <p>Konkretne produkty z Botlandu — tabela w wersji angielskiej powyżej zawiera linki (ilości na jeden krążek): 2 silniki N20-BT41, koła Pololu 32×7, kółko Pololu 950, sterownik TB6612FNG (Pololu #713), ESP32-DevKitC-32E, 6× VL53L0X, multiplekser TCA9548A, 7 pikseli WS2812B, wzmacniacz MAX98357A + głośnik YD27, akumulator 1000 mAh + ładowarka TP4056. Ceny się zmieniają — sprawdź na stronie produktu.</p>
-  <div class="note"><b>Jeszcze nie ma na liście:</b> przetwornicy step-up 5 V i wyłącznika zasilania (stabilizator 3,3 V na płytce ESP32 nie utrzyma napięcia na gołym LiPo). Szczegóły w notatkach weryfikacyjnych w paczce.</div>
+  <p>Konkretne produkty z Botlandu — tabela z linkami jest w wersji angielskiej (przełącznik EN); ilości na jeden krążek: 2 silniki N20-BT41, koła Pololu 32×7, kulka podporowa Pololu 950 (3/8″), sterownik TB6612FNG (Pololu #713), ESP32-DevKitC-32E, 6× VL53L0X, multiplekser TCA9548A, 7 pikseli WS2812B, wzmacniacz MAX98357A + głośnik YD27, akumulator 1000 mAh + ładowarka TP4056. Ceny się zmieniają — sprawdź na stronie produktu.</p>
+  <div class="note"><b>Na liście brakuje jeszcze:</b> przetwornicy step-up 5 V i wyłącznika zasilania (stabilizator 3,3 V na płytce ESP32 nie utrzyma napięcia na gołym LiPo). Szczegóły w notatkach weryfikacyjnych w paczce.</div>
 </section>
 <section>
   <h2>Druk</h2>
-  <p>PETG, bo krążki będą się zderzać. <b>Base</b> dnem do stołu; spódnica kół jest podparta żebrami-rampami co 12°, więc drukuje się bez podpór poza sektorami kół. <b>Lid</b> do góry nogami. Przed drukiem zmierz moduły: model OpenSCAD ma typowe wymiary z kart katalogowych oznaczone <code>[ZMIERZ]</code>, a tanie moduły mają odchyłki. STL wyeksportujesz z <code>cad/puck_enclosure.scad</code>, ustawiając <code>MODE</code> na <code>base</code>, <code>lid</code> lub <code>wheel</code>.</p>
+  <p>PETG, bo krążki będą się zderzać. Podstawę (<b>base</b>) dnem do stołu; spódnica kół jest podparta żebrami-rampami co 12°, więc drukuje się bez podpór poza sektorami kół. Pokrywę (<b>lid</b>) do góry nogami. Przed drukiem zmierz moduły: model OpenSCAD ma typowe wymiary z kart katalogowych oznaczone <code>[ZMIERZ]</code>, a tanie moduły mają odchyłki. STL wyeksportujesz z <code>cad/puck_enclosure.scad</code>, ustawiając <code>MODE</code> na <code>base</code>, <code>lid</code> lub <code>wheel</code>.</p>
   <h3>Status</h3>
-  <p>Praca w toku: model CAD i firmware unikania przeszkód (ESP32, Arduino-ESP32 2.x/3.x) są gotowe; WiFi/MQTT, śledzenie kamerą i wizualizacja są zaplanowane, nie zaimplementowane. W paczce jest raport weryfikacji z punktami do sprawdzenia przed drukiem całej serii.</p>
+  <p>Praca w toku: model CAD i firmware unikania przeszkód (ESP32, Arduino-ESP32 2.x/3.x) są gotowe; WiFi/MQTT, śledzenie kamerą i wizualizacja są zaplanowane, ale jeszcze niezaimplementowane. W paczce jest raport weryfikacji z punktami do sprawdzenia przed drukiem całej serii.</p>
 </section>
 </div>
 <footer>© Marcin Mazurek</footer>
