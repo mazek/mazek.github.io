@@ -21,7 +21,6 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-ap
 a{color:inherit}.wrap{max-width:820px;margin:0 auto;padding:0 20px}
 header{max-width:820px;margin:0 auto;padding:28px 20px 0}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-.back{font-size:15px;color:var(--muted);text-decoration:none}.back:hover{color:var(--ink);text-decoration:underline}
 .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
 .seg button{font:inherit;font-size:14px;font-weight:600;background:transparent;color:var(--ink);border:0;padding:5px 13px;cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--ink)}
@@ -52,7 +51,7 @@ html[lang="en"] [data-l="pl"],html[lang="pl"] [data-l="en"]{display:none!importa
 </head>
 <body>
 <header>
-  <div class="topbar"><a class="back" href="/#swarm-puck"><span data-l="en">← Home</span><span data-l="pl">← Strona główna</span></a><div class="seg" role="group" aria-label="Language / Język"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="pl" aria-pressed="false">PL</button></div></div>
+  <div class="topbar"><link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#swarm-puck">← marcinmazurek.com</a><div class="seg" role="group" aria-label="Language / Język"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="pl" aria-pressed="false">PL</button></div></div>
   <h1>Swarm Puck</h1>
   <p class="lede"><span data-l="en">A swarm of about fifteen autonomous robots shaped like hockey pucks. Each one drives on two wheels, watches all around with six time-of-flight sensors, and actively runs away from walls and from the other pucks — signalling how close the danger is with a rising tone and coloured lights. A ceiling camera tracks them by the ArUco marker on top. Everything is 3D-printed or built from off-the-shelf modules, without a custom PCB.</span><span data-l="pl">Rój około piętnastu autonomicznych robotów w kształcie krążków hokejowych. Każdy jedzie na dwóch kołach, patrzy dookoła sześcioma czujnikami czasu przelotu i aktywnie ucieka od ścian i innych krążków — a bliskość zagrożenia sygnalizuje rosnącym dźwiękiem i kolorowymi diodami. Kamera pod sufitem śledzi je po znaczniku ArUco na wierzchu. Wszystko z druku 3D i gotowych modułów, bez własnej płytki PCB.</span></p>
   <a class="dl" href="swarm-puck_pakiet.zip" download><span data-l="en">Download package <small>ZIP, 0.5 MB: STL, OpenSCAD, firmware, docs</small></span><span data-l="pl">Pobierz paczkę <small>ZIP, 0,5 MB: STL, OpenSCAD, firmware, dokumentacja</small></span></a>
@@ -115,10 +114,28 @@ html[lang="en"] [data-l="pl"],html[lang="pl"] [data-l="en"]{display:none!importa
     <div><b>ESP32</b><span>WiFi na pokładzie, bez własnej płytki PCB</span></div>
     <div><b>50 × 50 mm</b><span>znacznik ArUco na pokrywie</span></div>
   </div>
+  <div class="grid">
+    <figure><img src="swarm-puck-komponenty.png" alt="Wnętrze obudowy z makietami podzespołów" loading="lazy"><figcaption>Podstawa z makietami podzespołów: silniki, akumulator, półka ESP32, sterownik, ładowarka, wzmacniacz, multiplekser, czujniki.</figcaption></figure>
+    <figure><img src="swarm-puck-rozlozony.png" alt="Widok rozstrzelony podstawy i pokrywy" loading="lazy"><figcaption>Widok rozstrzelony: podstawa + pokrywa, skręcone czterema śrubami M3.</figcaption></figure>
+    <figure><img src="swarm-puck-pokrywa.png" alt="Pokrywa z góry: wnęka na znacznik ArUco i kieszeń na głośnik" loading="lazy"><figcaption>Pokrywa z góry: wnęka na znacznik 50 mm, obok kieszeń na głośnik, dioda statusu.</figcaption></figure>
+  </div>
 </section>
 <section>
   <h2>Części (jeden krążek)</h2>
-  <p>Konkretne produkty z Botlandu — tabela z linkami jest w wersji angielskiej (przełącznik EN); ilości na jeden krążek: 2 silniki N20-BT41, koła Pololu 32×7, kulka podporowa Pololu 950 (3/8″), sterownik TB6612FNG (Pololu #713), ESP32-DevKitC-32E, 6× VL53L0X, multiplekser TCA9548A, 7 pikseli WS2812B, wzmacniacz MAX98357A + głośnik YD27, akumulator 1000 mAh + ładowarka TP4056. Ceny się zmieniają — sprawdź na stronie produktu.</p>
+  <p>Konkretne produkty z Botlandu; ilości na jeden krążek. Ceny się zmieniają — sprawdź na stronie produktu.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Element</th><th>Produkt</th><th>Szt.</th></tr></thead><tbody>
+    <tr><td>Silniki</td><td><a href="https://botland.store/n20-micro-motors-mp-series-medium-power/12603-micro-motor-n20-bt41-100-1-150rpm-6v-5904422306700.html">Mikrosilnik N20-BT41 100:1, 150 RPM, 6 V</a></td><td>2</td></tr>
+    <tr><td>Koła</td><td><a href="https://botland.store/wheels-with-tires/12-wheels-32x7mm-black-2pcs-pololu-1087-5903351247924.html">Pololu Wheel 32×7 mm (para)</a></td><td>1</td></tr>
+    <tr><td>Kulka podporowa</td><td><a href="https://botland.store/reference-balls/30-ball-caster-38-plastic-pololu-950-5903351240765.html">Pololu Ball Caster 3/8″</a></td><td>1</td></tr>
+    <tr><td>Sterownik silników</td><td><a href="https://botland.store/motor-drivers-modules/32-tb6612fng-two-channel-motor-controller-135v-1a-pololu-713.html">TB6612FNG carrier, Pololu #713</a></td><td>1</td></tr>
+    <tr><td>Mikrokontroler</td><td><a href="https://botland.store/esp32-wifi-and-bt-modules/8306-esp32-devkitc-32e-v4-wifi-bt-42-platform-with-the-module-esp-wroom-32e-5904422336394.html">ESP32-DevKitC-32E</a></td><td>1</td></tr>
+    <tr><td>Czujniki odległości</td><td><a href="https://botland.store/sensors-of-light-and-color/7176-vl53l0x-time-of-flight-distance-and-ambient-light-sensor-i2c-200cm-max-pololu-2490-5904422308513.html">VL53L0X, Pololu #2490</a></td><td>6</td></tr>
+    <tr><td>Multiplekser I2C</td><td><a href="https://botland.store/multiplexers/4915-tca9548a-module-with-multiplexer-i2c-adafruit-2717-5904422354268.html">TCA9548A, Adafruit #2717</a></td><td>1</td></tr>
+    <tr><td>Diody zbliżeniowe</td><td><a href="https://botland.store/led-diodes/2290-pixel-module-with-addressed-rgb-led-ws2812b-5904422300494.html">moduł piksela WS2812B</a></td><td>7</td></tr>
+    <tr><td>Dźwięk</td><td><a href="https://botland.store/mp3-wav-ogg-midi-players/13062-max98357a-decoder-stereo-dac-i2s-sparkfun-dev-14809-5903351249676.html">MAX98357A wzmacniacz I2S</a> + <a href="https://botland.store/analog-speakers/3471-speaker-yd27-05w-8ohm-27x5mm-5903351245876.html">głośnik YD27 27 mm</a></td><td>1 + 1</td></tr>
+    <tr><td>Akumulator + ładowarka</td><td><a href="https://botland.store/battery-li-pol-1s-37-v/15613-akyga-li-pol-cell-1000mah-1s-37v-jst-bec-connector-socket-48x30x7mm-5904422324230.html">Akyga Li-Pol 1000 mAh</a> + <a href="https://botland.store/chargers/6944-li-ion-charger-tp4056-1s-37v-microusb-with-protection-5904422375355.html">TP4056</a></td><td>1 + 1</td></tr>
+  </tbody></table></div>
   <div class="note"><b>Na liście brakuje jeszcze:</b> przetwornicy step-up 5 V i wyłącznika zasilania (stabilizator 3,3 V na płytce ESP32 nie utrzyma napięcia na gołym LiPo). Szczegóły w notatkach weryfikacyjnych w paczce.</div>
 </section>
 <section>

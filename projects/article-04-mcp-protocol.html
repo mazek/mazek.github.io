@@ -154,7 +154,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <div id="progress-bar"></div>
 
 <header class="site-header">
-  <a class="home-link" href="/#article-04-mcp-protocol" style="font-size:13px;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap">← marcinmazurek.com</a>
+  <link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#article-04-mcp-protocol">← marcinmazurek.com</a>
   <div class="header-brand">
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
       <rect width="26" height="26" rx="5" fill="#111827"/>
@@ -191,7 +191,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
   <div class="hero-stats">
     <span class="hero-stat">
       <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      ~50 min total
+      ~60 min total
     </span>
     <span class="hero-stat">
       <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
@@ -209,13 +209,13 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
   <div class="time-callout-text">
     <strong>Time breakdown</strong>
     <div class="time-steps">
-      <span class="time-step">Concepts ~10 min</span>
+      <span class="time-step">Setup ~5 min</span>
       <span class="time-arrow">→</span>
-      <span class="time-step">First server ~15 min</span>
-      <span class="time-arrow">→</span>
-      <span class="time-step">Practical tools ~15 min</span>
+      <span class="time-step">First server + database tool ~30 min</span>
       <span class="time-arrow">→</span>
       <span class="time-step">Testing ~10 min</span>
+      <span class="time-arrow">→</span>
+      <span class="time-step">Connecting clients ~15 min</span>
     </div>
     Python 3.10+ and Node.js (for MCP Inspector) required.
   </div>
@@ -615,7 +615,7 @@ npx @modelcontextprotocol/inspector uv run python server.py
 <span class="cmt"># or if you're using pip/venv instead of uv:</span>
 npx @modelcontextprotocol/inspector python server.py</code></pre>
 
-<p>This opens a browser UI at <code>http://localhost:5173</code>. From there you can:</p>
+<p>This opens a browser UI at <code>http://localhost:6274</code>. From there you can:</p>
 <ul>
   <li>See all tools, resources, and prompts your server exposes</li>
   <li>Call any tool with custom inputs and see the raw response</li>
@@ -667,7 +667,7 @@ Search my documents for anything related to "data retention".
 How many engineers do we have in the company database?
 What's the average salary in the Engineering department?</code></pre>
 
-<p>Claude will call the appropriate tool, show you what it's doing, and return an answer grounded in your actual local data — without sending your documents or database contents to Anthropic's servers (the tool results are processed by the model, but the raw data is returned from your local server).</p>
+<p>Claude will call the appropriate tool, show you what it's doing, and return an answer grounded in your actual local data. The MCP server itself runs on your machine and reads your files and database locally — but the tool results it returns become part of the conversation and are sent to Anthropic's API for the model to process (see the clarification below).</p>
 
 <!-- SECURITY MODEL -->
 <h2>The Security Model — Why MCP Is Safer Than Ad-Hoc Tool Calling</h2>

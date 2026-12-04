@@ -1,0 +1,24 @@
+/* Shared "← marcinmazurek.com" back link for standalone project/article pages.
+   44px tall tap target; the negative margins cancel the extra height so the
+   link takes the same space in the layout as a plain 20px line of text. */
+a.home-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0 8px 0 0;
+  box-sizing: border-box;
+  font-size: 13px;
+  line-height: 20px;
+  color: inherit;
+  opacity: .65;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+a.home-link:hover { opacity: 1; text-decoration: none; }
+a.home-link:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: -6px; border-radius: 4px; }
+/* Stacked above a heading (left panels): own line plus a little gap */
+a.home-link.home-link--block { display: flex; width: fit-content; margin: -12px 0 -6px; }

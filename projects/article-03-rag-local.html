@@ -149,7 +149,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <div id="progress-bar"></div>
 
 <header class="site-header">
-  <a class="home-link" href="/#article-03-rag-local" style="font-size:13px;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap">← marcinmazurek.com</a>
+  <link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#article-03-rag-local">← marcinmazurek.com</a>
   <div class="header-brand">
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
       <rect width="26" height="26" rx="5" fill="#111827"/>
@@ -205,15 +205,15 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
   <div class="time-callout-text">
     <strong>Time breakdown</strong>
     <div class="time-steps">
-      <span class="time-step">Install + Qdrant ~10 min</span>
+      <span class="time-step">Install + Qdrant ~15 min</span>
       <span class="time-arrow">→</span>
       <span class="time-step">Index documents ~15 min</span>
       <span class="time-arrow">→</span>
       <span class="time-step">Query pipeline ~15 min</span>
       <span class="time-arrow">→</span>
-      <span class="time-step">Chat interface ~20 min</span>
+      <span class="time-step">Chat + adding documents ~15 min</span>
     </div>
-    Ollama (Article #1) and a working venv from Article #2 are required before you start.
+    Ollama (Article #1) is required before you start; LiteLLM from Article #2 is optional — this article creates its own venv.
   </div>
 </div>
 
@@ -392,7 +392,7 @@ python3 -m venv .venv
 
 <span class="cmt"># Activate — macOS / Linux:</span>
 source .venv/bin/activate
-<span class="cmt"># Windows (WSL2): source .venv/Scripts/activate</span></code></pre>
+<span class="cmt"># Windows (WSL2): same as Linux — source .venv/bin/activate</span></code></pre>
 
 <p>Install dependencies. Note that LangChain's Qdrant integration is now a separate package — <code>langchain-qdrant</code>:</p>
 <div class="code-header"><span class="code-lang">bash — install packages</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>

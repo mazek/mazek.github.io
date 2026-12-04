@@ -79,8 +79,6 @@ footer{padding:60px 0 50px;color:var(--muted);font-size:14px}
 html[lang="en"] [data-l="pl"],html[lang="pl"] [data-l="en"]{display:none!important}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;min-height:34px}
 .seg.lang button{padding:5px 13px;font-size:14px}
-.back{display:inline-block;font-size:15px;color:var(--muted);text-decoration:none}
-.back:hover{color:var(--ink);text-decoration:underline}
 .dl{display:inline-flex;align-items:center;gap:10px;margin:18px 0 6px;padding:11px 20px;border-radius:999px;background:var(--gear);color:var(--gear-ink);font-weight:750;text-decoration:none;font-size:16px}
 .dl:hover{filter:brightness(1.05)}
 .dl small{font-weight:500;opacity:.8}
@@ -89,7 +87,7 @@ a:focus-visible{outline:3px solid var(--gear);outline-offset:2px}
 </head>
 <body>
 <header class="hero">
-  <div class="topbar"><a class="back" href="/#ukwial"><span data-l="en">← Home</span><span data-l="pl">← Strona główna</span></a><div class="seg lang" role="group" aria-label="Language / Język"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="pl" aria-pressed="false">PL</button></div></div>
+  <div class="topbar"><link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#ukwial">← marcinmazurek.com</a><div class="seg lang" role="group" aria-label="Language / Język"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="pl" aria-pressed="false">PL</button></div></div>
   <h1>Ukwiał</h1>
   <p class="lede"><span data-l="en">Ukwiał (Polish for “sea anemone”) is a 3D-printable kinetic sculpture: thirteen bevel gears meshed into one tight ball — one gear drives all the others. Every gear carries a wide, concave leaf; as they turn, the leaves sweep past each other a few millimetres apart and catch the light. Four drive versions, from a hand crank to an ESP32.</span><span data-l="pl">Rzeźba kinetyczna do druku 3D: trzynaście stożkowych kół zębatych zazębionych w jedną zwartą kulę — jedno napędza wszystkie pozostałe. Każde koło niesie szeroki, wklęsły liść — podczas obrotu liście mijają się o kilka milimetrów i mienią się w świetle. Cztery wersje napędu, od korbki po ESP32.</span></p>
   <a class="dl" href="ukwial_pakiet.zip" download><span data-l="en">Download package <small>ZIP, 2.4 MB: STL, wiring, code, source</small></span><span data-l="pl">Pobierz paczkę <small>ZIP, 2,4 MB: STL, schematy, kod, źródła</small></span></a>

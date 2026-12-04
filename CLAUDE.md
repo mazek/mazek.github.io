@@ -18,8 +18,9 @@ Follow all of these steps; past projects broke the homepage when one was skipped
    Articles of the "Local Sovereign AI" series go to `_data/articles.yml` instead (title format `#7 Title`).
 3. **Back link:** every project page needs a link back to its own spot on the homepage, at the top of its header:
    ```html
-   <a class="home-link" href="/#<slug>" style="font-size:13px;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap">← marcinmazurek.com</a>
+   <link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#<slug>">← marcinmazurek.com</a>
    ```
+   Styling lives in `css/home-link.css` (44px tap target); don't add inline styles. Use `class="home-link home-link--block"` when the link sits on its own line above the `<h1>`.
    The homepage gives each list item `id="<slug>"` automatically (file name without `.html`), so `/#<slug>` scrolls to it and highlights it. Never link back with `../` or plain `/`.
 4. **Downloads:** every file you add (PDF, ZIP, STL…) must be linked from the page; check that each `src`/`href` target exists.
 5. **Moving a published page:** leave a small redirect page (meta refresh + canonical + `noindex`) at the old URL.

@@ -189,7 +189,7 @@ p:last-child { margin-bottom: 0; }
   font-family: var(--mono);
   font-size: 12px;
   color: var(--fg3);
-  min-width: 56px;
+  min-width: 60px;
 }
 .ctrl-row input[type="range"] { flex: 1; accent-color: var(--accent); }
 .ctrl-row .val {
@@ -364,7 +364,7 @@ footer a:hover { text-decoration: underline; }
 <header>
 <div class="wrap">
   <div class="topline">
-    <a class="home-link" href="/#beat-machine" style="font-size:13px;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap">← marcinmazurek.com</a>
+    <link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#beat-machine">← marcinmazurek.com</a>
     <div class="lang-sw" role="group" aria-label="Language / Język"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pl" aria-pressed="false">PL</button></div>
   </div>
   <h1>Transistor beat machine</h1>
@@ -395,41 +395,41 @@ footer a:hover { text-decoration: underline; }
         <div class="dot" id="pw-dot"></div>
         <span class="title">bitbeat</span>
       </div>
-      <button id="play-btn">play</button>
+      <button id="play-btn"><span data-l="en">play</span><span data-l="pl">graj</span></button>
     </div>
 
     <div class="led-strip" id="led-strip"></div>
     <div class="viz-box"><canvas id="wave-canvas"></canvas></div>
 
     <div class="ctrl-row">
-      <label>bpm</label>
+      <label for="bpm">bpm</label>
       <input type="range" min="40" max="240" value="120" step="1" id="bpm">
       <span class="val" id="bpm-out">120</span>
     </div>
     <div class="ctrl-row">
-      <label>light</label>
+      <label for="light"><span data-l="en">light</span><span data-l="pl">światło</span></label>
       <input type="range" min="0" max="100" value="50" step="1" id="light">
       <span class="val" id="light-out">50</span>
     </div>
     <div class="ctrl-row">
-      <label>pitch</label>
+      <label for="pitch"><span data-l="en">pitch</span><span data-l="pl">wysokość</span></label>
       <input type="range" min="60" max="800" value="220" step="1" id="pitch">
       <span class="val" id="pitch-out">220</span>
     </div>
     <div class="ctrl-row">
-      <label>decay</label>
+      <label for="decay"><span data-l="en">decay</span><span data-l="pl">zanik</span></label>
       <input type="range" min="5" max="80" value="30" step="1" id="decay">
       <span class="val" id="decay-out">30</span>
     </div>
 
-    <div class="seq-label">Voice 1</div>
+    <div class="seq-label"><span data-l="en">Voice 1</span><span data-l="pl">Głos 1</span></div>
     <div class="seq-row" id="seq1"></div>
-    <div class="seq-label">Voice 2</div>
+    <div class="seq-label"><span data-l="en">Voice 2</span><span data-l="pl">Głos 2</span></div>
     <div class="seq-row" id="seq2"></div>
 
     <div class="machine-btns">
-      <button id="rand-btn">random</button>
-      <button id="reset-btn">reset</button>
+      <button id="rand-btn"><span data-l="en">random</span><span data-l="pl">losuj</span></button>
+      <button id="reset-btn"><span data-l="en">reset</span><span data-l="pl">wyczyść</span></button>
     </div>
   </div>
 </div>
@@ -897,7 +897,7 @@ footer a:hover { text-decoration: underline; }
   document.getElementById('play-btn').onclick=()=>{
     if(AC.state==='suspended')AC.resume();
     playing=!playing;
-    document.getElementById('play-btn').textContent=playing?'stop':'play';
+    document.getElementById('play-btn').innerHTML=playing?'<span data-l="en">stop</span><span data-l="pl">stop</span>':'<span data-l="en">play</span><span data-l="pl">graj</span>';
     document.getElementById('pw-dot').style.background=playing?'var(--teal)':'var(--fg3)';
     if(playing){step=0;restartTimer();}
     else{clearInterval(timer);timer=null;

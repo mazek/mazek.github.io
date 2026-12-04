@@ -406,6 +406,13 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+
+    /* Phones: one column, plenty of vertical room — show the whole text */
+    @include media-query($on-palm) {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+    }
 }
 
 

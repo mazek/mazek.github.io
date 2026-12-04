@@ -180,7 +180,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 
 <!-- HEADER -->
 <header class="site-header">
-  <a class="home-link" href="/#article-02-litellm-gateway" style="font-size:13px;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap">← marcinmazurek.com</a>
+  <link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#article-02-litellm-gateway">← marcinmazurek.com</a>
   <div class="header-brand">
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect width="26" height="26" rx="5" fill="#111827"/>
@@ -324,7 +324,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
   <div class="step-title">Installation</div>
   <div class="step-time">~5 min</div>
 </div>
-<p>LiteLLM requires Python 3.8+. We'll install it in a virtual environment — this keeps LiteLLM and its dependencies isolated from your system Python and any other projects.</p>
+<p>LiteLLM requires Python 3.10+. We'll install it in a virtual environment — this keeps LiteLLM and its dependencies isolated from your system Python and any other projects.</p>
 <div class="code-header"><span class="code-lang">bash — create and activate virtual environment</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
 <pre><code><span class="cmt"># Check Python version first (need 3.8+)</span>
 python3 --version
@@ -335,7 +335,7 @@ python3 -m venv .venv
 
 <span class="cmt"># Activate — macOS / Linux:</span>
 source .venv/bin/activate
-<span class="cmt"># Windows (WSL2): source .venv/Scripts/activate</span></code></pre>
+<span class="cmt"># Windows (WSL2): same as Linux — source .venv/bin/activate</span></code></pre>
 <p>Your prompt will change to show <code>(.venv)</code> — confirming the environment is active. Now install LiteLLM with the proxy extras inside it:</p>
 <div class="code-header"><span class="code-lang">bash — install LiteLLM</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
 <pre><code>pip install <span class="str">'litellm[proxy]'</span>
@@ -777,7 +777,7 @@ docker compose exec ollama ollama pull mistral</code></pre>
 
   - model_name: qwen-coder
     litellm_params:
-      model: ollama/qwen3:7b
+      model: ollama/qwen3:8b
       api_base: http://localhost:11434
 
   <span class="cmt"># Cloud models — available but require explicit selection</span>

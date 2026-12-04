@@ -148,7 +148,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <div id="progress-bar"></div>
 
 <header class="site-header">
-  <a class="home-link" href="/#article-06-observability" style="font-size:13px;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap">← marcinmazurek.com</a>
+  <link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#article-06-observability">← marcinmazurek.com</a>
   <div class="header-brand">
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
       <rect width="26" height="26" rx="5" fill="#111827"/>
@@ -533,7 +533,7 @@ litellm --config litellm_config.yaml --port 4000</code></pre>
 
 <span class="cmt"># After the user rates the response (called from your application's feedback handler):</span>
 <span class="kw">def</span> <span class="fn">record_feedback</span>(<span class="var">trace_id</span>: <span class="cls">str</span>, <span class="var">thumbs_up</span>: <span class="cls">bool</span>):
-    <span class="var">langfuse</span>.score(
+    <span class="var">langfuse</span>.create_score(
         <span class="var">trace_id</span>=<span class="var">trace_id</span>,
         <span class="var">name</span>=<span class="str">"user-feedback"</span>,
         <span class="var">value</span>=<span class="num">1</span> <span class="kw">if</span> <span class="var">thumbs_up</span> <span class="kw">else</span> <span class="num">0</span>,
@@ -543,7 +543,7 @@ litellm --config litellm_config.yaml --port 4000</code></pre>
 
 <p><strong>Automated LLM-as-judge:</strong> For factual Q&A or RAG, use a second (potentially smaller and faster) model to evaluate whether the answer is supported by the retrieved context. Langfuse has built-in evaluation templates for this.</p>
 
-<p><strong>Manual labeling:</strong> The Langfuse UI has a labeling queue — route low-confidence or flagged traces there for human review. Useful for compliance scenarios where a human needs to sign off on AI outputs.</p>
+<p><strong>Manual labeling:</strong> The Langfuse UI has annotation queues — route low-confidence or flagged traces there for human review. Useful for compliance scenarios where a human needs to sign off on AI outputs.</p>
 
 <!-- TROUBLE -->
 <h2>Common Issues</h2>
@@ -577,7 +577,7 @@ litellm --config litellm_config.yaml --port 4000</code></pre>
 
 <div class="next-article">
   <div>
-    <div class="next-label">Up next · Article #7</div>
+    <div class="next-label">Coming soon · Article #7</div>
     <div class="next-title">Fine-Tuning a Local Model on Your Own Data — A Practical Guide</div>
     <div class="next-desc">When prompting isn't enough. How to fine-tune an open-source model on your domain-specific data using LoRA and Unsloth — training that runs on a single consumer GPU without sending your data anywhere.</div>
   </div>

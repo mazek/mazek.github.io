@@ -162,7 +162,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <div id="progress-bar"></div>
 
 <header class="site-header">
-  <a class="home-link" href="/#article-05-inference-engines" style="font-size:13px;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap">← marcinmazurek.com</a>
+  <link rel="stylesheet" href="/css/home-link.css"><a class="home-link" href="/#article-05-inference-engines">← marcinmazurek.com</a>
   <div class="header-brand">
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
       <rect width="26" height="26" rx="5" fill="#111827"/>
@@ -215,7 +215,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <!-- WHEN OLLAMA ISN'T ENOUGH -->
 <h2>When Ollama Isn't Enough</h2>
 <p>Ollama is the right tool for getting started. One command, model running, API available. For a single developer running local experiments, it's close to perfect.</p>
-<p>The problem appears at scale. By default Ollama processes requests sequentially — it handles one request at a time, queuing everything else. It has an <code>OLLAMA_NUM_PARALLEL</code> setting that allows some concurrency, but it doesn't change the underlying architecture: Ollama allocates GPU memory statically per model load, which limits how many requests it can genuinely parallelize.</p>
+<p>The problem appears at scale. By default Ollama processes requests sequentially — <code>OLLAMA_NUM_PARALLEL</code> defaults to 1 on most backends, so it handles one request at a time, queuing everything else. Raising that setting allows some concurrency, but it doesn't change the underlying architecture: Ollama allocates GPU memory statically per model load, which limits how many requests it can genuinely parallelize.</p>
 <p>The numbers make this concrete. In a controlled benchmark on the same hardware, Ollama peaked at around <strong>41 tokens per second</strong> total throughput under concurrent load. vLLM — with the same model on the same GPU — hit <strong>793 tokens per second</strong>. That's not a marginal difference. That's the difference between a service that can handle your team and one that collapses under ten simultaneous users.</p>
 <p>This article explains why that gap exists, when it matters, and how to make the right choice for your situation.</p>
 
@@ -261,7 +261,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 
 <h3>The memory problem: PagedAttention</h3>
 <p>When a language model processes a request, it builds a "KV cache" — a growing table of attention keys and values for every token generated so far. Traditional inference engines pre-allocate a large contiguous block of GPU memory for this cache for each request, sized for the maximum possible output length. Most of that memory sits empty for most of the request's lifetime, and it can't be used for anything else.</p>
-<p>vLLM's core innovation, <strong>PagedAttention</strong>, borrows a concept from operating system virtual memory. Instead of one big block, it divides the KV cache into small fixed-size pages and allocates them on demand — exactly like an OS pages memory to disk. The result: near-zero memory waste, which means more requests can fit on the same GPU simultaneously, which means higher throughput.</p>
+<p>vLLM's core innovation, <strong>PagedAttention</strong>, borrows a concept from operating system virtual memory. Instead of one big block, it divides the KV cache into small fixed-size pages and allocates them on demand, anywhere in GPU memory — the way an OS maps virtual memory pages onto non-contiguous physical memory. The result: near-zero memory waste, which means more requests can fit on the same GPU simultaneously, which means higher throughput.</p>
 <p>Ollama allocates GPU memory statically per model load. It works fine for one or two simultaneous users. With ten concurrent users, the memory ceiling hits and throughput plateaus.</p>
 
 <h3>The scheduling problem: Continuous batching</h3>
@@ -320,7 +320,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:0.85em;background:var(--bg
 <p>Before switching to vLLM, it's worth knowing how far you can push Ollama with tuning. For small teams (3–8 users), these settings can close a significant portion of the gap without changing your infrastructure:</p>
 
 <div class="code-header"><span class="code-lang">bash — Ollama environment variables</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
-<pre><code><span class="cmt"># Allow up to 6 requests in parallel (default is 1 or 4 depending on version)</span>
+<pre><code><span class="cmt"># Allow up to 4 requests in parallel (default is 1; the MLX backend on Apple Silicon picks its own)</span>
 <span class="cmt"># Start lower and increase — watch VRAM with `ollama ps`</span>
 <span class="kw">export</span> OLLAMA_NUM_PARALLEL=<span class="num">4</span>
 
@@ -416,14 +416,21 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 2</code></pr
 <p>vLLM exposes a large number of serving parameters. These are the ones worth knowing for a standard deployment:</p>
 
 <div class="code-header"><span class="code-lang">bash — important flags</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
-<pre><code>vllm serve meta-llama/Llama-3.1-8B-Instruct \
-  --host 0.0.0.0 \              <span class="cmt"># bind to all interfaces (needed for remote access)</span>
-  --port 8000 \                 <span class="cmt"># default port</span>
-  --gpu-memory-utilization 0.9 \  <span class="cmt"># fraction of GPU VRAM to use (0–1, default 0.9)</span>
-  --max-model-len 4096 \        <span class="cmt"># max context length — reduce to save VRAM</span>
-  --dtype bfloat16 \            <span class="cmt"># precision: bfloat16 (recommended), float16, auto</span>
-  --tensor-parallel-size 1 \    <span class="cmt"># number of GPUs to split across</span>
-  --api-key your-secret-key     <span class="cmt"># optional: require auth header</span></code></pre>
+<pre><code><span class="cmt"># --host 0.0.0.0               bind to all interfaces (needed for remote access)</span>
+<span class="cmt"># --port 8000                  default port</span>
+<span class="cmt"># --gpu-memory-utilization 0.9 fraction of GPU VRAM to use (0–1, default 0.9)</span>
+<span class="cmt"># --max-model-len 4096         max context length — reduce to save VRAM</span>
+<span class="cmt"># --dtype bfloat16             precision: bfloat16 (recommended), float16, auto</span>
+<span class="cmt"># --tensor-parallel-size 1     number of GPUs to split across</span>
+<span class="cmt"># --api-key your-secret-key    optional: require auth header</span>
+vllm serve meta-llama/Llama-3.1-8B-Instruct \
+  --host 0.0.0.0 \
+  --port 8000 \
+  --gpu-memory-utilization 0.9 \
+  --max-model-len 4096 \
+  --dtype bfloat16 \
+  --tensor-parallel-size 1 \
+  --api-key your-secret-key</code></pre>
 
 <!-- LM STUDIO -->
 <h2>LM Studio — When You Don't Want a Terminal</h2>
@@ -528,7 +535,7 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 2</code></pr
 
 <!-- A NOTE ON TGI -->
 <div class="callout callout-warning">
-  <strong>What happened to Hugging Face TGI?</strong> Text Generation Inference (TGI) used to be a common third option alongside Ollama and vLLM. In December 2025, Hugging Face put TGI into maintenance mode — no new features, security patches only. They now recommend vLLM or SGLang for new deployments. If you're evaluating inference engines today, TGI is not a recommended choice for new projects.
+  <strong>What happened to Hugging Face TGI?</strong> Text Generation Inference (TGI) used to be a common third option alongside Ollama and vLLM. In December 2025, Hugging Face put TGI into maintenance mode — no new features; only minor bug fixes, documentation and light maintenance. They now recommend vLLM or SGLang for new deployments (and llama.cpp or MLX for local use). If you're evaluating inference engines today, TGI is not a recommended choice for new projects.
 </div>
 
 <!-- DECISION FRAMEWORK -->
@@ -587,7 +594,7 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 2</code></pr
     <text x="580" y="58" text-anchor="middle" font-family="Albert Sans,sans-serif" font-size="11" fill="#6B7280">Common dev GPU</text>
 
     <rect x="8" y="70" width="644" height="32" fill="#F9FAFB"/>
-    <text x="130" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#111827">mistral-small3:22b</text>
+    <text x="130" y="90" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#111827">mistral-small:22b</text>
     <text x="290" y="90" text-anchor="middle" font-family="Albert Sans,sans-serif" font-size="12" font-weight="700" fill="#D97706">44 GB</text>
     <text x="430" y="90" text-anchor="middle" font-family="Albert Sans,sans-serif" font-size="11" fill="#6B7280">2× RTX 4090, A100</text>
     <text x="580" y="90" text-anchor="middle" font-family="Albert Sans,sans-serif" font-size="11" fill="#6B7280">Use --tensor-parallel-size 2</text>
@@ -599,7 +606,7 @@ vllm serve meta-llama/Llama-3.1-70B-Instruct --tensor-parallel-size 2</code></pr
     <text x="580" y="122" text-anchor="middle" font-family="Albert Sans,sans-serif" font-size="11" fill="#6B7280">Or use 4-bit quantization</text>
 
     <rect x="8" y="134" width="644" height="32" fill="#F9FAFB"/>
-    <text x="130" y="154" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#111827">qwen3:7b (INT4)</text>
+    <text x="130" y="154" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#111827">qwen3:8b (INT4)</text>
     <text x="290" y="154" text-anchor="middle" font-family="Albert Sans,sans-serif" font-size="12" font-weight="700" fill="#059669">8 GB</text>
     <text x="430" y="154" text-anchor="middle" font-family="Albert Sans,sans-serif" font-size="11" fill="#6B7280">RTX 3080, RTX 4070</text>
     <text x="580" y="154" text-anchor="middle" font-family="Albert Sans,sans-serif" font-size="11" fill="#6B7280">--quantization awq</text>
