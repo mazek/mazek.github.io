@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Od równania do LLM — interaktywna ścieżka w 7 krokach</title>
 <meta name="description" content="Siedem interaktywnych kroków: równanie liniowe, regresja, neuron, prosta sieć, sieć głęboka, model językowy, transformer (GPT). Trenuj modele w przeglądarce i zobacz, jak działa AI.">
+<meta property="og:image" content="https://www.marcinmazurek.com/projects/from-equation-to-llm-embeddingi.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -114,6 +115,9 @@ table.cmp th{color:var(--muted);font-weight:650}
 .route{margin:4px 0 8px;padding-left:1.3em}.route li{margin:2px 0}
 .chip.on{border-color:var(--accent);border-width:2px;background:#FBEFF6}
 button.chip{cursor:pointer;font:inherit;color:inherit}
+.bignum{font-size:2.2rem;font-weight:760;text-align:center;padding:10px;border-radius:12px;background:var(--ink);color:#fff}
+.lab{margin:6px 0 0;font-size:.9rem}.lab a{color:var(--accent);font-weight:700}
+.share{margin:14px 0 0}.share summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
 </style>
 </head>
 <body>
@@ -122,12 +126,14 @@ button.chip{cursor:pointer;font:inherit;color:inherit}
   <a class="home-link" href="/#from-equation-to-llm">← marcinmazurek.com</a>
   <h1>Od równania do LLM</h1>
   <p class="sub">Siedem kroków, jeden pomysł: model to funkcja z pokrętłami, a uczenie to kręcenie nimi, aż błąd spadnie. Wszystko działa w Twojej przeglądarce — klikaj, przeciągaj, trenuj.</p>
+  <p class="lab">Dalej: <a href="innovation-lab.html">Laboratorium innowacji i AI</a>, osiem krótkich ćwiczeń o kosztach, ryzyku, adopcji i kulturze.</p>
 </header>
 <nav class="steps" id="steps" role="tablist" aria-label="Kroki"></nav>
 <main class="app">
   <section class="stage" id="stage" aria-live="polite"></section>
   <aside class="panel" id="panel"></aside>
 </main>
+<details class="share"><summary>Otwórz na telefonie: kod QR</summary><img src="from-equation-to-llm-qr.png" width="220" height="220" alt="Kod QR do tej strony" loading="lazy"></details>
 </div>
 <div class="bottom">
   <button class="btn" id="prev">← Poprzedni</button>
@@ -586,17 +592,20 @@ const STEPS=[
   {n:'Transformer',mount:mountTransformer}
 ];
 let idx=0;
-function show(i){
+function show(i,sub){
   i=Math.max(0,Math.min(STEPS.length-1,i));
   if(current&&current.destroy)current.destroy();
   idx=i;const stage=$('#stage'),panel=$('#panel');stage.innerHTML='';panel.innerHTML='';
-  current=STEPS[i].mount(stage,panel)||{};
+  current=STEPS[i].mount(stage,panel,sub)||{};
   document.querySelectorAll('#steps button').forEach((b,k)=>b.setAttribute('aria-selected',k===i?'true':'false'));
   $('#ctr').textContent='Krok '+(i+1)+' z '+STEPS.length;
   $('#prev').disabled=i===0;$('#next').disabled=i===STEPS.length-1;
-  try{if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));}catch(e){/* podgląd w sandboxie: brak zapisu kroku w adresie */}
+  try{const h='#'+(i+1)+(sub?'-'+sub:'');if(location.hash!==h)history.replaceState(null,'',h);}catch(e){/* podgląd w sandboxie: brak zapisu kroku w adresie */}
   if(current.redraw)requestAnimationFrame(current.redraw);
+  const t=sub&&document.getElementById('s-'+sub);if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),120);
 }
+// adres #6-embeddingi: krok 6, sekcja „embeddingi”
+function parseHash(){const m=/^#(\d+)(?:-([\w-]+))?$/.exec(location.hash);return m?[+m[1]-1,m[2]]:[0];}
 function init(){
   const nav=$('#steps');
   STEPS.forEach((s,k)=>nav.append(el('button',{type:'button',role:'tab','aria-selected':'false',onclick:()=>show(k)},el('span',{class:'n',text:k+1}),s.n)));
@@ -606,10 +615,10 @@ function init(){
     if(e.target.matches('input,textarea,select'))return;
     if(e.key==='ArrowRight')show(idx+1);else if(e.key==='ArrowLeft')show(idx-1);
   });
-  window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10);if(n&&n-1!==idx)show(n-1);});
+  window.addEventListener('hashchange',()=>{const[i,sub]=parseHash();if(i!==idx||sub)show(i,sub);});
   let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>current&&current.redraw&&current.redraw(),60);}).observe($('#stage'));
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>current&&current.redraw&&current.redraw());
-  show((parseInt(location.hash.slice(1),10)||1)-1);
+  show(...parseHash());
 }
 
 /* ====== KROK 1: równanie liniowe ====== */
@@ -845,17 +854,50 @@ function mountNeuronOffer(stage,panel){
 
 /* ====== KROK 3: wrapper z dwoma przykładami ====== */
 let neuronMode='offer';
-function mountNeuron(stage,panel){
+function mountNeuron(stage,panel,start){
+  if(['liczby','spam','offer'].includes(start))neuronMode=start;
   const host=el('div',{style:'display:flex;flex-direction:column;gap:12px'});let sub=null;
-  const bOffer=btn('A. Oferta mieszkania (2 cechy)',()=>go('offer')),bSpam=btn('B. Filtr spamu w mailach (5 cech)',()=>go('spam'));
+  const bOffer=btn('A. Oferta mieszkania (2 cechy)',()=>go('offer')),bSpam=btn('B. Filtr spamu w mailach (5 cech)',()=>go('spam')),bNum=btn('C. Przykład ze slajdu: policz krok po kroku',()=>go('liczby'));
   function go(m){
     if(sub&&sub.destroy)sub.destroy();neuronMode=m;host.innerHTML='';panel.innerHTML='';
-    bOffer.classList.toggle('primary',m==='offer');bSpam.classList.toggle('primary',m==='spam');
-    sub=m==='offer'?mountNeuronOffer(host,panel):mountSpam(host,panel);
+    bOffer.classList.toggle('primary',m==='offer');bSpam.classList.toggle('primary',m==='spam');bNum.classList.toggle('primary',m==='liczby');
+    sub=m==='offer'?mountNeuronOffer(host,panel):m==='spam'?mountSpam(host,panel):mountNumbers(host,panel);
     if(sub.redraw)requestAnimationFrame(sub.redraw);
   }
-  stage.append(el('div',{class:'btns'},bOffer,bSpam),host);go(neuronMode);
+  stage.append(el('div',{class:'btns'},bOffer,bSpam,bNum),host);go(neuronMode);
   return{redraw:()=>sub&&sub.redraw&&sub.redraw(),destroy:()=>sub&&sub.destroy&&sub.destroy()};
+}
+function mountNumbers(stage,panel){
+  const NAMES=['słowo „DARMOWE”','dużo linków','znany nadawca'],W0=[2,1.5,-3],B0=-2.5,LR=0.5;
+  let x=[1,0.8,0],w=W0.slice(),b=B0,y=1,step=0,n=0,hist=[];
+  const sg=z=>1/(1+Math.exp(-z)),sum=()=>w[0]*x[0]+w[1]*x[1]+w[2]*x[2]+b,f2=v=>nf(v,2);
+  hist=[sg(sum())];
+  const steps=['1 · Dane i wagi','2 · Suma ważona','3 · Wynik i błąd','4 · Korekta wag'];
+  const tabs=el('div',{class:'btns'}),box=el('div',{class:'readout mono',style:'font-size:1.05rem;line-height:1.8'}),big=el('div',{class:'bignum'}),cv=canvas('cv-loss','Prawdopodobieństwo spamu po kolejnych korektach'),cap=el('div',{class:'stat'});
+  stage.append(tabs,box,big,cv,cap);
+  const ctl=setupPanel(panel,{title:'3C. Jeden neuron, jeden mail, prawdziwe liczby',
+    intro:'<p>Ten sam mail i te same wagi co na slajdzie. Przejdź cztery kroki, a potem klikaj <b>Popraw wagi</b>: za każdym razem neuron przesuwa wagi odrobinę w stronę dobrej odpowiedzi.</p><p>Nowa waga = waga + 0,5 × błąd × wejście. Bias b poprawia się tak samo, jakby jego wejście zawsze wynosiło 1.</p>',
+    ask:'Dlaczego waga „znany nadawca” się nie zmienia? Co się stanie, gdy zmienisz odpowiedź na „to nie był spam”?',
+    bridge:'Model językowy uczy się tak samo, tylko poprawia miliardy wag naraz. Nikt nie wpisuje mu wiedzy ręcznie: wynika ona z poprawek na przykładach.'});
+  const sx=NAMES.map((nm,i)=>sliderRow('x'+'₁₂₃'[i]+' — '+nm,0,1,0.1,x[i],v=>nf(v,1),v=>{x[i]=v;hist=[sg(sum())];n=0;draw();}));
+  const yRow=selectRow('Prawidłowa odpowiedź',[['1','to był spam (1)'],['0','to nie był spam (0)']],'1',v=>{y=+v;hist=[sg(sum())];n=0;draw();});
+  ctl.append(...sx.map(q=>q.row),yRow.row,el('div',{class:'btns'},btn('Popraw wagi (1 raz)',()=>fix(1),'primary'),btn('Popraw ×20',()=>fix(20)),btn('Reset',()=>{x=[1,0.8,0];w=W0.slice();b=B0;y=1;n=0;step=0;sx.forEach((q,i)=>q.set(x[i]));yRow.sel.value='1';hist=[sg(sum())];draw();})));
+  function fix(k){for(let q=0;q<k;q++){const e=y-sg(sum());w=w.map((v,i)=>v+LR*e*x[i]);b+=LR*e;n++;hist.push(sg(sum()));}step=3;draw();}
+  function draw(){
+    const C=colors(),z=sum(),p=sg(z),e=y-p,neg=v=>v<0?'('+f2(v)+')':f2(v);
+    tabs.innerHTML='';steps.forEach((t,i)=>tabs.append(btn(t,()=>{step=i;draw();},i===step?'primary':'')));
+    const row=NAMES.map((nm,i)=>'<tr><td>x'+'₁₂₃'[i]+' '+nm+'</td><td><b>'+nf(x[i],1)+'</b></td><td>× '+neg(w[i])+'</td><td>= <b>'+f2(w[i]*x[i])+'</b></td></tr>').join('');
+    let h='<table class="cmp mono" style="font-size:1rem"><tr><th>cecha maila</th><th>wejście x</th><th>waga w</th><th>'+(step>0?'wkład':'')+'</th></tr>'+(step>0?row:row.replace(/<td>= <b>.*?<\/td>/g,'<td></td>'))+'<tr><td>b (bias, punkt wyjścia)</td><td></td><td></td><td><b>'+f2(b)+'</b></td></tr></table>';
+    if(step>=1)h+='suma = '+w.map((v,i)=>neg(v*x[i])).join(' + ')+' + '+neg(b)+' = <b>'+f2(z)+'</b><br>';
+    if(step>=2)h+='wynik = σ('+f2(z)+') = <b>'+f2(p)+'</b> &nbsp; błąd = '+y+' − '+f2(p)+' = <b>'+f2(e)+'</b><br>';
+    if(step>=3)h+='następna korekta: '+w.map((v,i)=>'w'+'₁₂₃'[i]+' → <b>'+f2(v+LR*e*x[i])+'</b>').join(' &nbsp; ')+' &nbsp; b → <b>'+f2(b+LR*e)+'</b>';
+    box.innerHTML=h;big.textContent=step>=2?'spam: '+nf(p*100,0)+'%':(step===1?'suma = '+f2(z):'spam: ?');
+    const{ctx,w:cw,h:ch}=fit(cv);if(cw>10){const N=Math.max(10,hist.length-1),X=i=>34+(cw-48)*i/N,Yy=v=>ch-18-(ch-34)*v;
+      ctx.font='12px Archivo,system-ui,sans-serif';ctx.fillStyle=C.muted;ctx.strokeStyle=C.line;ctx.lineWidth=1;[0,0.5,1].forEach(v=>{ctx.beginPath();ctx.moveTo(34,Yy(v));ctx.lineTo(cw-10,Yy(v));ctx.stroke();ctx.textAlign='right';ctx.fillText(v*100+'%',30,Yy(v)+4);});
+      ctx.strokeStyle=C.accent;ctx.fillStyle=C.accent;ctx.lineWidth=2.5;ctx.beginPath();hist.forEach((v,i)=>i?ctx.lineTo(X(i),Yy(v)):ctx.moveTo(X(i),Yy(v)));ctx.stroke();if(hist.length<60)hist.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Yy(v),3.5,0,7);ctx.fill();});}
+    cap.innerHTML='Wykres: co neuron mówi o tym mailu po kolejnych korektach. Korekt: <b>'+n+'</b>, wynik teraz: <b>'+nf(p*100,0)+'%</b>, powinno być: <b>'+(y*100)+'%</b>.';
+  }
+  return{redraw:draw,destroy(){}};
 }
 const SPAM_F=[
   {n:'słowa „darmowy / wygraj / pilne”',s:'spam-słowa',max:3},
@@ -969,7 +1011,8 @@ function mountLLM(stage,panel){
   const stBar=el('div',{class:'btns'},...starters.map(s=>btn(s,()=>{setText(s);},'')));
   const space=el('div',{class:'col'}),chips=el('div',{class:'chips'}),vec=el('div'),bars=el('div',{class:'bars'}),lossCv=canvas('cv-loss','Krzywa błędu modelu'),info=el('div',{class:'stat'}),genBox=el('div',{class:'genbox'});
   const pipe=el('div',{class:'pipe',html:'<span class="b have">tekst</span><span class="a">→</span><span class="b have">tokeny</span><span class="a">→</span><span class="b have">wektory</span><span class="a">→</span><span class="b">uwaga (krok 7)</span><span class="a">→</span><span class="b have">sieć neuronowa</span><span class="a">→</span><span class="b have">prawdopodobieństwa</span><span class="a">→</span><span class="b have">następne słowo ↺</span>'});
-  const sec=(n,t,d)=>el('div',{class:'sec',html:'<b>'+n+'. '+t+'</b> <span>'+d+'</span>'});
+  const ID6=['','tokeny','embeddingi','temperatura','trening','generowanie','skala'];
+  const sec=(n,t,d)=>el('div',{class:'sec',id:'s-'+ID6[n],html:'<b>'+n+'. '+t+'</b> <span>'+d+'</span>'});
   const trainBtn=btn('▶ Trenuj mini-model',()=>{training?stopTrain():startTrain();},'primary');
   const tSl=sliderRow('Temperatura',0.2,2,0.05,T,v=>nf(v,2),v=>{T=v;render();});
   stage.append(
@@ -977,7 +1020,7 @@ function mountLLM(stage,panel){
     box,stBar,chips,
     sec(2,'Embeddingi','sam numer niczego nie mówi, więc każdy token dostaje <b>wektor liczb</b>, czyli „adres” w przestrzeni znaczeń. Poniżej widać, jak taki adres powstaje:'),
     space,
-    el('div',{class:'stat',html:'<b>Co widzi sieć w naszym mini-modelu:</b> każde z 2 ostatnich słów to 8 liczb (czerwień ujemne, niebieski dodatnie). Zanim model się nauczy, są losowe; trening ustawia je tak, żeby pomagały przewidywać następne słowo.'}),vec,
+    el('div',{class:'stat',html:'<b>Co widzi sieć w naszym mini-modelu:</b> każde z 2 ostatnich słów to 8 liczb (pomarańczowy dodatnie, niebieski ujemne). Zanim model się nauczy, są losowe; trening ustawia je tak, żeby pomagały przewidywać następne słowo.'}),vec,
     sec(3,'Sieć liczy prawdopodobieństwa','wektory 2 ostatnich słów wchodzą do sieci jak w krokach 3–5. Wyjściem jest <b>prawdopodobieństwo każdego słowa</b> ze słownika. Kliknij słowo, żeby je dopisać.'),
     bars,tSl.row,
     el('div',{class:'stat',text:'Niska temperatura: zawsze najbardziej prawdopodobne słowo (nudno). Wysoka: więcej losowości (kreatywnie, ale i bez sensu).'}),
@@ -1046,7 +1089,8 @@ function mountTransformer(stage,panel){
   const stBar=el('div',{class:'btns'},...starters.map(s=>btn(s,()=>{setText(s);},'')));
   const chips=el('div',{class:'chips'}),sumBox=el('div'),arcCv=canvas('cv-arc','Łuki uwagi wybranego tokenu'),matCv=canvas('cv-mat','Mapa uwagi: kto na kogo patrzy'),attInfo=el('div',{class:'readout mono',style:'font-size:.85rem;line-height:1.6'}),bars=el('div',{class:'bars'}),lossCv=canvas('cv-loss','Krzywa błędu transformera'),info=el('div',{class:'stat'}),genBox=el('div',{class:'genbox'});
   arcCv.style.aspectRatio='16/6';matCv.style.aspectRatio='1/1';matCv.style.maxWidth='460px';
-  const sec=(n,t,d)=>el('div',{class:'sec',html:'<b>'+n+'. '+t+'</b> <span>'+d+'</span>'});
+  const ID7=['','wejscie','pozycja','uwaga','wynik','trening','porownanie'];
+  const sec=(n,t,d)=>el('div',{class:'sec',id:'s-'+ID7[n],html:'<b>'+n+'. '+t+'</b> <span>'+d+'</span>'});
   const trainBtn=btn('▶ Trenuj transformer',()=>{training?stopTrain():startTrain();},'primary');
   const hBtns=[0,1].map(h=>{const b=btn('Głowica '+(h+1),()=>{head=h;render();},'');return b;});
   const tSl=sliderRow('Temperatura',0.2,2,0.05,T,v=>nf(v,2),v=>{T=v;render();});
@@ -1123,7 +1167,7 @@ function mountTransformer(stage,panel){
     ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='center';
     for(let u=0;u<=sel;u++){const wt=A[sel*n+u];if(u===sel||wt<0.01)continue;
       ctx.strokeStyle=C.accent;ctx.globalAlpha=Math.min(1,0.25+wt*1.2);ctx.lineWidth=1+wt*12;
-      const x0=xs(sel),x1=xs(u),hh=Math.min((by-20)/2,10+Math.abs(x0-x1)*0.3);ctx.beginPath();ctx.moveTo(x0,by);ctx.quadraticCurveTo((x0+x1)/2,by-2*hh,x1,by);ctx.stroke();
+      const x0=xs(sel),x1=xs(u),hh=Math.min(by-24,12+Math.abs(x0-x1)*0.36);ctx.beginPath();ctx.moveTo(x0,by);ctx.quadraticCurveTo((x0+x1)/2,by-2*hh,x1,by);ctx.stroke();
       if(wt>0.15){ctx.globalAlpha=1;ctx.fillStyle=C.accent;ctx.fillText(nf(wt*100,0)+'%',(x0+x1)/2,by-hh-3);}}
     ctx.globalAlpha=1;
     for(let i=0;i<n;i++){const x=xs(i),y=by;ctx.beginPath();ctx.arc(x,y,i===sel?8:5,0,7);ctx.fillStyle=i===sel?C.accent:C.stage;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle=C.ink;ctx.stroke();

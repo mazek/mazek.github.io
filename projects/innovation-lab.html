@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorium innowacji i AI — osiem ćwiczeń do wykładu</title>
+<meta name="description" content="Osiem krótkich ćwiczeń w przeglądarce: AI czy nie AI, RAG, ryzyko według AI Act, koszt tokenów, test Oslo, adopcja, portfel eksperymentów i audyt kultury innowacji.">
+<meta property="og:image" content="https://www.marcinmazurek.com/projects/innovation-lab-adopcja.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/home-link.css">
+<style>
+:root{
+  --paper:#FFFFFF;--panel:#FFFFFF;--ink:#10132A;--muted:#4D5270;--line:#AEB4CC;
+  --accent:#952C73;--accent-ink:#FFFFFF;--stage:#FFFFFF;
+  --c0:#2F6FDE;--c1:#E8871E;--pos:#1E8E6E;--neg:#B4452B;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:16px;scroll-padding-top:env(safe-area-inset-top,0px)}
+html.present{font-size:19px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:.95rem;line-height:1.5}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 96px}
+header.top{padding:2px 0 6px}
+h1{margin:0;font-size:1.9rem;line-height:1.1;font-weight:760;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--muted);max-width:70ch}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:thin}
+.steps button{flex:1 0 auto;min-height:44px;padding:6px 14px 6px 8px;border:2px solid var(--ink);background:#fff;border-radius:999px;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap;font-weight:600}
+.steps .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:760}
+.steps button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps button[aria-selected="true"] .n{background:var(--accent);color:#fff}
+.app{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.8fr);gap:16px;align-items:start}
+@media(max-width:920px){.app{grid-template-columns:1fr}}
+.stage,.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.stage{display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:2px 0 6px;font-size:1.3rem;line-height:1.2;font-weight:740}
+.panel p{margin:.4em 0}
+canvas{display:block;width:100%;background:var(--stage);border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
+.cv-plot{aspect-ratio:16/10}.cv-land{aspect-ratio:16/8}.cv-sq{aspect-ratio:1}.cv-loss{aspect-ratio:16/5}.cv-act{aspect-ratio:16/6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.row2{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.readout{font-size:.95rem;background:var(--stage);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.readout b{font-weight:740}
+.mono{font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.lr{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
+.lr output{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px;margin:0}
+select,textarea{width:100%;padding:8px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--stage)}
+textarea{resize:vertical;min-height:4.4em}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer;font-weight:700}
+.btn:hover{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:disabled:hover{background:#fff;color:var(--ink)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.ask,.bridge,.note{margin:10px 0 0;padding:9px 12px;border-radius:10px;border-left:4px solid var(--accent);background:var(--stage);font-size:.9rem}
+.bridge{border-left-color:var(--pos)}
+.note{border-left-color:var(--muted);color:var(--muted)}
+.ask b,.bridge b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
+.panel a{color:var(--accent)}
+.mail{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px;cursor:pointer}
+.mail[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.mail .mt{font-weight:650;margin-bottom:4px}
+.mail .mp{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:6px;font-size:.85rem}
+.pbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--c1)}
+.mails{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.mails{grid-template-columns:1fr}}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:.75rem;background:var(--stage);border:1px solid var(--line);margin-right:4px}
+.tag.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.units{display:flex;flex-wrap:wrap;gap:8px}
+.unit{width:64px;font-size:.7rem;color:var(--muted);text-align:center}
+.unit canvas{border-radius:6px}
+.stat{font-size:.85rem;color:var(--muted)}
+.stat b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{padding:3px 8px;border-radius:6px;background:var(--stage);border:1px solid var(--line);font-size:.88rem}
+.chip.unk{border-style:dashed;color:var(--muted)}
+.chip small{color:var(--muted);margin-left:4px;font-size:.7rem}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:7.2em 1fr 3.2em;gap:8px;align-items:center;width:100%;min-height:34px;padding:2px 6px;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer;text-align:left}
+.bar:hover{border-color:var(--accent)}
+.bar .t{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--c1);border-radius:7px}
+.bar .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+.vec{display:flex;gap:3px;align-items:center;margin:3px 0}
+.vec span.l{width:6.5em;font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vec i{width:26px;height:22px;border-radius:4px;border:1px solid var(--line)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.pipe span.b{padding:6px 10px;border-radius:8px;border:1px dashed var(--line);color:var(--muted)}
+.pipe span.b.have{border:1px solid var(--accent);color:var(--ink);font-weight:650;background:var(--stage)}
+.pipe span.a{color:var(--muted)}
+table.cmp{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px}
+table.cmp td,table.cmp th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{color:var(--muted);font-weight:650}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:2px solid var(--ink);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.bottom .ctr{color:var(--muted);min-width:6em;text-align:center;font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:.78rem}
+@media(max-width:520px){h1{font-size:1.5rem}.hint{display:none}.wrap{padding-bottom:150px}}
+.sec{margin-top:16px;padding-top:10px;border-top:2px solid var(--line);font-size:.92rem;color:var(--muted);line-height:1.45}
+.sec:first-child{margin-top:0;border-top:0;padding-top:0}
+.sec b{color:var(--ink);font-size:1rem}
+.genbox{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--stage);min-height:2.6em;font-weight:560}
+.route{margin:4px 0 8px;padding-left:1.3em}.route li{margin:2px 0}
+.chip.on{border-color:var(--accent);border-width:2px;background:#FBEFF6}
+button.chip{cursor:pointer;font:inherit;color:inherit}
+.bignum{font-size:2.2rem;font-weight:760;text-align:center;padding:10px;border-radius:12px;background:var(--ink);color:#fff}
+.lab{margin:6px 0 0;font-size:.9rem}.lab a{color:var(--accent);font-weight:700}
+
+.card{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cards.one{grid-template-columns:1fr}.cards.five{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.card.good{border-color:var(--pos);background:#EFF9F5}.card.bad{border-color:var(--neg);background:#FCF1EE}.card.warn{border-color:var(--c1);background:#FFF6EA}.card.sel{border-color:var(--accent);border-width:2.5px}
+.card small{color:var(--muted)}.ans{font-size:.92rem}
+.tall{aspect-ratio:var(--ar)}@media(max-width:620px){.tall{aspect-ratio:var(--arm,4/3)}.kpi b{font-size:1.2rem!important}.cards:has(.kpi){grid-template-columns:1fr 1fr}}
+.kpi b{font-size:1.5rem;font-weight:760;font-variant-numeric:tabular-nums}
+.big{font-size:1.2rem}.big b{font-weight:760}
+.box{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-line}
+.box.mono{font-size:.88rem;background:#F6F7FB}
+.bar{display:block;height:8px;min-height:0;padding:0;border:0;border-radius:4px;background:#E2E5F0;overflow:hidden;cursor:default}.bar i{display:block;height:100%;background:var(--accent)}
+.btn.small{min-height:44px;padding:6px 12px;font-size:.9rem;font-weight:600}
+.txt{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--ink);border-radius:8px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}.num{font-size:.85rem;display:flex;flex-direction:column;gap:3px}.num input{min-height:40px;padding:6px 8px;border:1.5px solid var(--ink);border-radius:8px;width:100%}
+.verdict{border-radius:12px;padding:12px 14px;color:#fff;display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.verdict b{font-size:1.4rem}.c-neg{background:#A83A21}.c-c1{background:#9A5206}.c-c0{background:#2459B5}.c-pos{background:#17705A}
+.pilots{display:flex;flex-wrap:wrap;gap:8px}.pilot{border-radius:10px;padding:8px 10px;min-width:98px;border:2px solid var(--line);display:flex;flex-direction:column;font-size:.88rem}.pilot.ok{background:#17705A;color:#fff;border-color:#17705A}.pilot.no{background:#FCF1EE;border-color:var(--neg)}.pilot.st{border-style:dashed;color:var(--muted)}
+.share{margin:14px 0 0}.share summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="home-link" href="/#innovation-lab">← marcinmazurek.com</a>
+  <h1>Laboratorium innowacji i AI</h1>
+  <p class="sub">Osiem krótkich ćwiczeń do wykładu „Kultura innowacji”. Wszystko liczy się w Twojej przeglądarce, nic nie jest wysyłane.</p>
+  <p class="lab">Najpierw: <a href="from-equation-to-llm.html">Od równania do LLM</a>, siedem kroków o tym, jak działa AI.</p>
+</header>
+<nav class="steps" id="steps" role="tablist" aria-label="Ćwiczenia"></nav>
+<main class="app">
+<section class="stage" id="stage"></section>
+  <aside class="panel" id="panel"></aside>
+</main>
+<details class="share"><summary>Otwórz na telefonie: kod QR</summary><img src="innovation-lab-qr.png" width="220" height="220" alt="Kod QR do tej strony" loading="lazy"></details>
+</div>
+<div class="bottom">
+  <button class="btn" id="prev">← Poprzedni</button>
+  <span class="ctr" id="ctr"></span>
+  <button class="btn primary" id="next">Następny →</button>
+  <button class="btn" id="pres" aria-pressed="false" title="Większe czcionki do projekcji">Tryb prezentacji</button>
+  <span class="hint">Strzałki ← → zmieniają ćwiczenie · adres #tokeny prowadzi prosto do ćwiczenia</span>
+</div>
+<noscript><p style="padding:16px">Ta strona wymaga JavaScriptu.</p></noscript>
+
+<script>
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function adoptSim(s,weeks,seed){ // s: [przewaga,zgodność,prostota,wypróbowanie,obserwowalność] 1–5
+  const r=rng(seed),N=800,D=8,u=s.map(v=>(v-1)/4),pI=[0.6,0.6,0.007,0.001,0.0003],q=[0.5,0.45,0.42,0.26,0.10],cat=[],on=new Uint8Array(N);
+  for(let i=0;i<N;i++){const x=(i+0.5)/N;cat.push(x<0.025?0:x<0.16?1:x<0.5?2:x<0.84?3:4);}
+  for(let i=N-1;i>0;i--){const j=Math.floor(r()*(i+1));[cat[i],cat[j]]=[cat[j],cat[i]];}
+  const ease=0.25+0.4*u[2]+0.35*u[3],value=0.12+0.5*u[0]+0.38*u[1],seen=0.15+0.85*u[4],hist=[0],snap=[on.slice()];
+  for(let w=1;w<=weeks;w++){
+    const sh=new Float64Array(D);for(let i=0;i<N;i++)sh[i%D]+=on[i]/(N/D);
+    for(let i=0;i<N;i++){const d=i%D,c=cat[i];if(d===0&&s[1]<=2)continue;
+      if(!on[i]){if(r()<pI[c]*ease+q[c]*value*seen*sh[d]*ease)on[i]=1;}
+      else if(r()<0.05*(1-value)*(c<2?0.25:1))on[i]=0;}
+    let k=0;for(let i=0;i<N;i++)k+=on[i];hist.push(k/N);snap.push(on.slice());
+  }
+  return{hist,snap,cat};
+}
+
+/* ---------- eksperymenty: jeden budżet, bramka albo nie ---------- */
+function portfolio(o,r){ // o: {budget,p,gate,test,full,quality}
+  let left=o.budget,list=[];
+  if(!o.gate){while(left>=o.full&&list.length<60){left-=o.full;const good=r()<o.p;list.push({good,stopped:false,cost:o.full});}}
+  else while(left>=o.test&&list.length<60){
+    left-=o.test;const good=r()<o.p,pass=good?r()<o.quality:r()>=o.quality;
+    if(pass&&left>=o.full-o.test){left-=o.full-o.test;list.push({good,stopped:false,cost:o.full});}
+    else list.push({good,stopped:true,noMoney:pass,cost:o.test});
+  }
+  return{list,wins:list.filter(x=>x.good&&!x.stopped).length,left};
+}
+function portfolioStats(o,n,seed){const r=rng(seed);let hit=0,w=0,k=0;const h=[0,0,0,0,0,0];for(let i=0;i<n;i++){const x=portfolio(o,r);if(x.wins)hit++;w+=x.wins;k+=x.list.length;h[Math.min(5,x.wins)]++;}return{hit:hit/n,avg:w/n,tried:k/n,h:h.map(v=>v/n)};}
+/* ---------- tokeny ---------- */
+function tokenCost(o){ // koszt jednej sprawy w USD dla modelu o cenach pi, po
+  const one=(pi,po)=>{let t=0;for(let k=0;k<o.calls;k++){const i=o.tin+(o.history?k*(o.tin+o.tout):0);t+=i*pi+o.tout*po;}return t/1e6;};
+  const big=one(o.bi,o.bo),small=one(o.si,o.so),mix=o.route*small+(1-o.route)*big;
+  return{big,small,mix,M:{big:big*o.cases,small:small*o.cases,mix:mix*o.cases}};
+}
+/* ---------- RAG: podobieństwo słów (rdzenie + waga rzadkich słów) ---------- */
+const STOP=new Set('i w z na do po o od za ile czy jak jest są się to że dla przy lub albo a u nie mam może można jaki jaka jakie kto co przez'.split(' '));
+const stems=t=>(t.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>!STOP.has(w)).map(w=>w.length>5?w.slice(0,5):w);
+function rank(q,docs){
+  const D=docs.map(d=>stems(d.h+' '+d.t)),df={};D.forEach(d=>new Set(d).forEach(w=>df[w]=(df[w]||0)+1));
+  const idf=w=>Math.log(1+docs.length/(df[w]||0.5)),Q=[...new Set(stems(q))];
+  const nq=Math.hypot(...Q.map(idf))||1;
+  return docs.map((d,i)=>{const set=new Set(D[i]);const hit=Q.filter(w=>set.has(w));return{d,score:hit.reduce((a,w)=>a+idf(w)**2,0)/(nq*nq),hit};}).sort((a,b)=>b.score-a.score);
+}
+
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const nf=(x,d=1)=>(Math.abs(x)<1e-9?0:x).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:true}).replace('-','−');
+function el(tag,props,...kids){const e=document.createElement(tag);for(const k in(props||{})){if(k==='class')e.className=props[k];else if(k==='html')e.innerHTML=props[k];else if(k==='text')e.textContent=props[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k]);}kids.flat().forEach(c=>{if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));});return e;}
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,r.width,r.height);return{ctx,w:r.width,h:r.height};}
+const C={ink:'#10132A',muted:'#4D5270',line:'#AEB4CC',accent:'#952C73',c0:'#2F6FDE',c1:'#E8871E',pos:'#1E8E6E',neg:'#B4452B'};
+const F='px Archivo,system-ui,sans-serif';
+const btn=(t,f,c)=>el('button',{class:'btn '+(c||''),type:'button',text:t,onclick:f});
+function slider(label,min,max,step,val,fmt,on){const o=el('output'),i=el('input',{type:'range',min,max,step,value:val,'aria-label':label}),u=()=>{o.textContent=fmt(+i.value);};i.addEventListener('input',()=>{u();on(+i.value);});u();return{row:el('div',{},el('div',{class:'lr'},el('span',{html:label}),o),i),set(v){i.value=v;u();}};}
+function check(label,val,on){const i=el('input',{type:'checkbox'});i.checked=val;i.addEventListener('change',()=>on(i.checked));return{row:el('label',{class:'chk'},i,label),set(v){i.checked=v;}};}
+function num(label,val,on){const i=el('input',{type:'number',min:0,step:'any',value:val,'aria-label':label});i.addEventListener('input',()=>on(Math.max(0,+i.value||0)));return el('label',{class:'num'},label,i);}
+function panelOf(p,o){const c=el('div',{class:'controls'});p.append(el('h2',{text:o.title}),el('div',{html:o.intro}),c);if(o.ask)p.append(el('div',{class:'ask',html:'<b>Pytanie do sali</b>'+o.ask}));if(o.note)p.append(el('div',{class:'note',html:o.note}));return c;}
+
+/* 1 · AI czy nie AI */
+const QUIZ=[['Filtr antyspamowy','ai','Uczy się na przykładach maili oznaczonych „spam” i „nie spam”.'],['Makro w Excelu','no','Odtwarza kroki, które ktoś nagrał albo napisał.'],['Rekomendacje Netflixa','ai','Uczy się z historii oglądania milionów osób.'],['Chatbot na drzewku decyzyjnym','no','Idzie po gałęziach zapisanych przez człowieka. W najszerszym sensie bywa nazywany AI, ale niczego się nie uczy.'],['BLIK','no','Sam kod i przelew to reguły. Uczenie maszynowe może pracować obok, w wykrywaniu oszustw.'],['Autouzupełnianie w telefonie','ai','Przewiduje następne słowo, czyli to samo zadanie co w dużym modelu językowym.'],['Scoring kredytowy','ai','Zwykle uczenie maszynowe na historii spłat. Bywa też zwykłą tabelą punktów.'],['RPA przepisujące faktury','no','Klika według scenariusza. Jeśli odczytuje skany, ten fragment to już AI.'],['Tłumacz DeepL','ai','Sieć neuronowa wytrenowana na parach tekstów.'],['Termostat z harmonogramem','no','Wykonuje ustawiony plan. Gdyby sam uczył się nawyków, byłoby inaczej.']];
+function mQuiz(st,p){
+  const ans={};const list=el('div',{class:'cards'}),sum=el('div',{class:'big'});st.append(sum,list);
+  const c=panelOf(p,{title:'1. AI czy nie AI?',intro:'<p>Zagłosuj przy każdym przykładzie. Odpowiedź i powód pokażą się od razu.</p><p><b>Zasada:</b> automatyzacja wykonuje reguły, które ktoś napisał. AI uczy się wzorców z danych.</p>',ask:'Przy którym przykładzie głosy podzieliły się najbardziej i dlaczego?',note:'Granica jest nieostra: w wielu produktach reguły i uczenie maszynowe pracują razem.'});
+  c.append(btn('Zacznij od nowa',()=>{for(const k in ans)delete ans[k];draw();}));
+  function draw(){list.innerHTML='';let ok=0,n=0;QUIZ.forEach(([t,k,why],i)=>{const a=ans[i],card=el('div',{class:'card'+(a?(a===k?' good':' bad'):'')},el('b',{text:(i+1)+'. '+t}));
+      if(!a)card.append(el('div',{class:'btns'},btn('AI',()=>{ans[i]='ai';draw();}),btn('Nie AI',()=>{ans[i]='no';draw();})));
+      else{n++;if(a===k)ok++;card.append(el('div',{class:'ans',html:'<b>'+(k==='ai'?'AI':'Nie AI')+'</b>'+(a===k?' ✓':' ✗')+' '+why}));}list.append(card);});
+    sum.innerHTML=n?'Zgodnie z kluczem: <b>'+ok+'</b> z '+n:'Dziesięć przykładów. Kliknij swoją odpowiedź.';}
+  draw();return{};
+}
+
+/* 2 · RAG */
+const DOCS=[
+ {h:'Regulamin pracy, § 14',t:'Pracownikowi zatrudnionemu co najmniej 10 lat przysługuje 26 dni urlopu wypoczynkowego w roku. Przy krótszym stażu pracy przysługuje 20 dni urlopu.'},
+ {h:'Regulamin pracy, § 17',t:'Wniosek o urlop pracownik składa w systemie kadrowym najpóźniej 7 dni przed jego rozpoczęciem. Wniosek akceptuje przełożony.'},
+ {h:'Polityka podróży służbowych',t:'Zwrot kosztów podróży wymaga faktury i rozliczenia w ciągu 14 dni od powrotu. Limit na hotel to 450 zł za noc.'},
+ {h:'Cennik 2024 (archiwalny)',t:'Cennik usług: pakiet serwisowy Standard kosztuje 390 zł miesięcznie, pakiet serwisowy Premium 690 zł miesięcznie.',old:true},
+ {h:'Cennik 2026 (aktualny)',t:'Cennik usług: pakiet serwisowy Standard kosztuje 450 zł miesięcznie, pakiet serwisowy Premium 790 zł miesięcznie.'},
+ {h:'Procedura zwrotów',t:'Klient może zgłosić zwrot towaru w ciągu 30 dni od zakupu. Pieniądze wracają na konto klienta w 5 dni roboczych.'},
+ {h:'Polityka korzystania z AI',t:'Danych osobowych klientów i umów nie wolno wklejać do prywatnych kont w narzędziach AI. Dozwolone jest tylko narzędzie firmowe.'},
+ {h:'Regulamin pracy zdalnej',t:'Praca zdalna jest możliwa do 3 dni w tygodniu po uzgodnieniu z przełożonym. Firma zapewnia laptop i monitor.'}];
+const QS=['Ile dni urlopu przysługuje po 10 latach pracy?','Ile kosztuje pakiet serwisowy Premium?','Czy mogę wkleić umowę klienta do prywatnego narzędzia AI?','Jaki jest limit na hotel w podróży?','Jaki samochód służbowy dostanę?'];
+function mRag(st,p){
+  let q=QS[0],use=DOCS.map(d=>!d.old),k=2;const inp=el('input',{type:'text',class:'txt','aria-label':'Pytanie pracownika',value:q}),frag=el('div',{class:'cards one'}),desk=el('div',{class:'mono box'}),out=el('div',{class:'cards'});
+  const sec=(n,t,d)=>el('div',{class:'sec',html:'<b>'+n+'. '+t+'</b> '+d});
+  st.append(sec(1,'Pytanie','wybierz albo wpisz własne'),el('div',{class:'btns'},...QS.map(s=>btn(s,()=>{q=s;inp.value=s;draw();},'small'))),inp,sec(2,'Wyszukiwanie','system porównuje pytanie z każdym fragmentem dokumentów i bierze najlepsze'),frag,sec(3,'Biurko modelu','to trafia do okna kontekstu, razem z pytaniem'),desk,sec(4,'Odpowiedź','ten sam model, dwa różne biurka'),out);
+  const c=panelOf(p,{title:'2. RAG: co leży na biurku modelu',intro:'<p>Model nie zna dokumentów Twojej firmy. W RAG system najpierw szuka właściwych fragmentów, a model odpowiada na ich podstawie i podaje źródło.</p><p><b>Spróbuj:</b> zapytaj o cenę pakietu Premium, a potem dołącz archiwalny cennik.</p>',ask:'Kto w Twojej firmie odpowiada za to, żeby stary cennik zniknął z bazy?',note:'Dokumenty są zmyślone. Dla prostoty demo porównuje wspólne słowa, a odpowiedzią jest zacytowany fragment. Prawdziwy RAG porównuje embeddingi (<a href="from-equation-to-llm.html#6-embeddingi">zobacz je w 3D</a>), a zdanie układa model językowy.'});
+  c.append(el('div',{class:'lr',text:'Dokumenty w bazie:'}),...DOCS.map((d,i)=>check(d.h,use[i],v=>{use[i]=v;draw();}).row),slider('Ile fragmentów kładziemy na biurko',1,4,1,k,v=>v,v=>{k=v;draw();}).row);
+  inp.addEventListener('input',()=>{q=inp.value;draw();});
+  function draw(){
+    const docs=DOCS.filter((d,i)=>use[i]),r=docs.length?rank(q,docs):[],top=r.slice(0,k).filter(x=>x.score>0.12);
+    frag.innerHTML='';r.slice(0,5).forEach((x,i)=>frag.append(el('div',{class:'card'+(top.includes(x)?' sel':'')},el('div',{class:'lr'},el('b',{text:x.d.h}),el('output',{text:'trafność '+nf(x.score*100,0)+'%'})),el('div',{class:'bar'},el('i',{style:'width:'+Math.min(100,x.score*100)+'%'})),el('div',{class:'ans',text:x.d.t}))));
+    const txt=top.map(x=>'['+x.d.h+'] '+x.d.t).join('\n');
+    desk.textContent='Odpowiedz tylko na podstawie fragmentów. Podaj źródło.\n'+(txt||'(brak pasujących fragmentów)')+'\nPytanie: '+q;
+    out.innerHTML='';const tok=t=>Math.round(t.length/3);
+    out.append(el('div',{class:'card bad'},el('b',{text:'Bez RAG'}),el('div',{class:'ans',html:'Na biurku jest tylko pytanie. Model nie zna Waszych dokumentów, więc odpowie ogólnie albo poda zmyślone szczegóły. Źródła brak.'}),el('small',{text:'wejście: ok. '+tok(q)+' tokenów'})));
+    const conf=top.length>1&&top.filter(x=>/Cennik/.test(x.d.h)).length>1;
+    out.append(el('div',{class:'card '+(conf?'warn':'good')},el('b',{text:'Z RAG'}),el('div',{class:'ans',html:!top.length?'„W dokumentach nie ma odpowiedzi na to pytanie.” Dobrze ustawiony system umie to powiedzieć.':conf?'<b>Dwa cenniki, dwie ceny.</b> Model może zacytować nieaktualny. To błąd danych, nie modelu.':'„'+top[0].d.t+'”<br><b>Źródło: '+top[0].d.h+'</b>'}),el('small',{text:'wejście: ok. '+tok(desk.textContent)+' tokenów (szacunek)'})));
+  }
+  draw();return{};
+}
+
+/* 3 · AI Act */
+const AIQ=[['Czy to praktyka zakazana?','np. manipulacja, scoring społeczny, rozpoznawanie emocji w pracy lub w szkole (z wyjątkami medycznymi i bezpieczeństwa)'],['Czy to zastosowanie z załącznika III?','np. rekrutacja i ocena pracowników, edukacja, ocena zdolności kredytowej osób'],['Czy człowiek rozmawia z AI albo widzi treść wygenerowaną przez AI?','np. chatbot, obrazy i nagrania stworzone przez AI']];
+const AIR=[['Praktyka zakazana','c-neg','Nie wolno wdrażać. Kara do 35 mln € albo 7% światowego obrotu.','obowiązuje od 2.02.2025'],['Wysokie ryzyko','c-c1','Zarządzanie ryzykiem, jakość danych, dokumentacja, rejestrowanie zdarzeń (art. 12), nadzór człowieka.','od 2.12.2027 (załącznik III)'],['Obowiązek przejrzystości','c-c0','Człowiek musi wiedzieć, że ma do czynienia z AI, a treści trzeba oznaczać (art. 50).','od 2.08.2026'],['Minimalne ryzyko','c-pos','AI Act nie nakłada szczególnych obowiązków. Nadal obowiązują RODO i polityka firmy.','']];
+const CTRL=['Człowiek zatwierdza decyzję','Maskowanie danych osobowych','Informacja „rozmawiasz z AI”','Ślad audytowy każdej akcji','Limit kwoty bez akceptacji','Odpowiedzi tylko z zatwierdzonych dokumentów','Test na stronniczość przed startem','Właściciel biznesowy z nazwiska'];
+function mAct(st,p){
+  let a=[null,null,null],ctl=new Set(),name='';const box=el('div',{class:'cards one'}),res=el('div'),cs=el('div',{class:'btns'}),card=el('div',{class:'box'});
+  const inp=el('input',{type:'text',class:'txt',placeholder:'Nazwijcie rozwiązanie, np. asystent do ofert','aria-label':'Nazwa rozwiązania'});inp.addEventListener('input',()=>{name=inp.value;draw();});
+  st.append(inp,box,res,el('div',{class:'sec',html:'<b>Kontrole</b> wybierzcie te, bez których nie dacie zgody'}),cs,card);
+  const c=panelOf(p,{title:'3. Rada ds. AI: jaka kategoria ryzyka?',intro:'<p>Trzy pytania w kolejności od najpoważniejszego. Pierwsze „tak” wyznacza kategorię.</p><p>Uwaga: obowiązki mogą się sumować. System wysokiego ryzyka, który rozmawia z ludźmi, musi też spełnić obowiązek przejrzystości.</p>',ask:'Która kontrola najbardziej zmniejsza ryzyko, a kosztuje najmniej?',note:'Uproszczenie do ćwiczeń, nie porada prawna. Granice kategorii i wyjątki rozstrzyga tekst rozporządzenia UE 2024/1689. Terminy według stanu na grudzień 2026.'});
+  c.append(btn('Nowy wniosek',()=>{a=[null,null,null];ctl.clear();name='';inp.value='';draw();}));
+  function draw(){
+    box.innerHTML='';AIQ.forEach(([t,ex],i)=>{if(a[0]===true&&i>0)return;if(i>0&&a[i-1]===null)return;
+      box.append(el('div',{class:'card'},el('b',{text:(i+1)+'. '+t}),el('div',{class:'ans',text:ex}),el('div',{class:'btns'},btn('Tak',()=>{a[i]=true;draw();},a[i]===true?'primary':''),btn('Nie',()=>{a[i]=false;draw();},a[i]===false?'primary':''))));});
+    let r=[];if(a[0]===true)r=[0];else{if(a[1]===true)r.push(1);if(a[2]===true)r.push(2);if(a[0]===false&&a[1]===false&&a[2]===false)r=[3];}
+    res.innerHTML='';r.forEach(i=>res.append(el('div',{class:'verdict '+AIR[i][1],html:'<b>'+AIR[i][0]+'</b><span>'+AIR[i][2]+'</span>'+(AIR[i][3]?'<small>'+AIR[i][3]+'</small>':'')})));
+    cs.innerHTML='';CTRL.forEach(t=>cs.append(btn(t,()=>{ctl.has(t)?ctl.delete(t):ctl.add(t);draw();},'small'+(ctl.has(t)?' primary':''))));
+    card.innerHTML='';card.append(el('b',{text:'Karta wniosku'+(name?': '+name:'')}),el('div',{text:'Kategoria: '+(r.length?r.map(i=>AIR[i][0].toLowerCase()).join(' + '):'(odpowiedzcie na pytania)')}),el('div',{text:'Kontrole: '+(ctl.size?[...ctl].join('; '):'(brak)')}),el('div',{text:'Do dopisania: dane, właściciel, poziom autonomii i decyzja.'}));
+  }
+  draw();return{};
+}
+
+/* 4 · Tokeny */
+function mTok(st,p){
+  const P={emp:['1000 pracowników (slajd)',{cases:440000,calls:1,tin:3000,tout:500,route:0.8,history:false,human:0}],bot:['Chatbot banku (ćw. 5)',{cases:50000,calls:6,tin:2000,tout:300,route:0.8,history:false,human:1.5}],agent:['Agent: 10 wywołań na zadanie',{cases:440000,calls:10,tin:3000,tout:500,route:0.8,history:false,human:0}]};
+  const o=Object.assign({bi:3,bo:15,si:0.15,so:0.6},P.emp[1]);let cur='emp';
+  const usd=v=>(v>=100?nf(v,0):v>=1?nf(v,2):nf(v,4))+' USD',pre=el('div',{class:'btns'}),out=el('div'),unit=el('div',{class:'cards'}),cv=el('canvas',{role:'img','aria-label':'Koszt miesięczny w trzech wariantach',class:'tall',style:'--ar:16/6'});
+  st.append(pre,cv,unit,out);
+  const c=panelOf(p,{title:'4. Rachunek za tokeny',intro:'<p>Koszt = tokeny wejścia × cena wejścia + tokeny wyjścia × cena wyjścia. Potem razy liczba wywołań i spraw.</p><p><b>Routing</b> kieruje proste sprawy do małego modelu.</p>',ask:'Która dźwignia obniża rachunek najmocniej: routing, krótszy kontekst czy mniej wywołań?',note:'Ceny są przykładowe, te same co na slajdach. Podmień je na aktualny cennik dostawcy.'});
+  const S={cases:slider('Spraw miesięcznie',1000,1000000,1000,o.cases,v=>nf(v,0),v=>{o.cases=v;draw();}),calls:slider('Wywołań modelu na sprawę',1,30,1,o.calls,v=>v,v=>{o.calls=v;draw();}),tin:slider('Tokeny wejścia na wywołanie',100,20000,100,o.tin,v=>nf(v,0),v=>{o.tin=v;draw();}),tout:slider('Tokeny wyjścia na wywołanie',50,5000,50,o.tout,v=>nf(v,0),v=>{o.tout=v;draw();}),route:slider('Routing: jaka część do małego modelu',0,1,0.05,o.route,v=>nf(v*100,0)+'%',v=>{o.route=v;draw();}),human:slider('Koszt sprawy u człowieka (USD)',0,20,0.5,o.human,v=>nf(v,1),v=>{o.human=v;draw();})};
+  const H=check('Każde wywołanie dostaje całą wcześniejszą historię',o.history,v=>{o.history=v;draw();});
+  c.append(S.cases.row,S.calls.row,H.row,S.tin.row,S.tout.row,S.route.row,S.human.row,el('div',{class:'nums'},num('Duży: wejście',o.bi,v=>{o.bi=v;draw();}),num('Duży: wyjście',o.bo,v=>{o.bo=v;draw();}),num('Mały: wejście',o.si,v=>{o.si=v;draw();}),num('Mały: wyjście',o.so,v=>{o.so=v;draw();})),el('div',{class:'stat',text:'Ceny w USD za milion tokenów'}));
+  function draw(){
+    pre.innerHTML='';for(const k in P)pre.append(btn(P[k][0],()=>{cur=k;Object.assign(o,P[k][1]);for(const s in S)S[s].set(o[s]);H.set(o.history);draw();},k===cur?'primary':''));
+    const r=tokenCost(o),rows=[['Tylko duży model',r.M.big,C.accent],['Routing '+nf(o.route*100,0)+'% do małego',r.M.mix,C.c0],['Tylko mały model',r.M.small,C.pos]];
+    const{ctx,w,h}=fit(cv);if(w>10){const mx=Math.max(...rows.map(x=>x[1]),1e-9),lh=h/3;rows.forEach((x,i)=>{const y=i*lh+lh*0.42,bw=Math.max(3,(w-150)*x[1]/mx);ctx.fillStyle=C.ink;ctx.font='600 14'+F;ctx.fillText(x[0],2,y-7);ctx.fillStyle=x[2];ctx.fillRect(2,y,bw,lh*0.42);ctx.fillStyle=C.ink;ctx.font='700 16'+F;ctx.fillText(usd(x[1]),bw+10,y+lh*0.28);});}
+    unit.innerHTML='';[['Miesięcznie z routingiem',usd(r.M.mix)],['Rocznie z routingiem',usd(r.M.mix*12)],['Jedna sprawa',usd(r.mix)]].forEach(x=>unit.append(el('div',{class:'card kpi'},el('small',{text:x[0]}),el('b',{text:x[1]}))));
+    out.innerHTML='<div class="box">Duży model: '+usd(r.big)+' za sprawę. Mały: '+usd(r.small)+', czyli '+nf(r.big/Math.max(r.small,1e-12),0)+' razy taniej.'+(o.human>0?' Sprawa u człowieka: '+usd(o.human)+', czyli '+nf(o.human/Math.max(r.mix,1e-12),0)+' razy drożej niż z routingiem. To sam koszt tokenów, bez wdrożenia, integracji i nadzoru.':'')+'</div>';
+  }
+  draw();return{redraw:draw};
+}
+
+/* 5 · Oslo */
+function mOslo(st,p){
+  const Q=[['Nowe lub ulepszone?','Coś się zmieniło w produkcie lub sposobie działania.'],['Znacząca różnica?','Odczuwalna dla użytkownika lub firmy. Seria drobnych zmian też się liczy.'],['Wdrożone?','Dostępne dla klientów albo faktycznie używane. Pilotaż to jeszcze nie innowacja.']];
+  const TY=['Produktowa: towar lub usługa','Proces: produkcja towarów i usług','Proces: dystrybucja i logistyka','Proces: marketing i sprzedaż','Proces: systemy informacyjne i komunikacyjne','Proces: administracja i zarządzanie','Proces: rozwój produktów i procesów'],ZA=['nowa dla firmy','nowa dla rynku','nowa dla świata'];
+  let a=[null,null,null],ty=new Set(),za=null,log=[];const inp=el('input',{type:'text',class:'txt','aria-label':'Zmiana do oceny',placeholder:'Wpisz zmianę ze swojej firmy, np. nowy proces reklamacji'}),box=el('div',{class:'cards'}),res=el('div'),more=el('div',{class:'col'}),tab=el('div');
+  st.append(inp,box,res,more,tab);
+  const c=panelOf(p,{title:'5. Test Oslo: czy to już innowacja?',intro:'<p>Oslo Manual 2018 zadaje trzy pytania. Innowacja przechodzi wszystkie trzy.</p><p>Oceniajcie swoje zmiany z ostatniego roku i dodawajcie je do listy.</p>',ask:'Ile Waszych „innowacji” odpada na trzecim pytaniu?',note:'Narzędzie liczy wynik tylko z Waszych odpowiedzi. Nie zna klucza do ćwiczenia 6 i nie rozstrzyga sporów: od tego jest uzasadnienie zespołu.'});
+  c.append(btn('Wzór: bilety do kina w aplikacji',()=>{inp.value='Bilety do kina w aplikacji zamiast w kasie';a=[true,true,true];ty=new Set([0,3]);za=0;draw();}),btn('Nowa zmiana',()=>{clear();draw();}));
+  function clear(){inp.value='';a=[null,null,null];ty=new Set();za=null;}
+  const verdict=()=>a.includes(false)?['Jeszcze nie innowacja','c-neg','Nie przechodzi pytania: '+Q[a.indexOf(false)][0].toLowerCase()]:a.includes('?')?['Zależy','c-c1','Dopiszcie, od czego zależy: '+Q[a.indexOf('?')][0].toLowerCase()]:a.every(v=>v===true)?['Innowacja','c-pos','Przechodzi wszystkie trzy pytania.']:null;
+  function draw(){
+    box.innerHTML='';Q.forEach(([t,d],i)=>box.append(el('div',{class:'card'},el('b',{text:(i+1)+'. '+t}),el('div',{class:'ans',text:d}),el('div',{class:'btns'},...[[true,'Tak'],['?','Zależy'],[false,'Nie']].map(([v,l])=>btn(l,()=>{a[i]=v;draw();},'small'+(a[i]===v?' primary':'')))))));
+    const v=verdict();res.innerHTML='';more.innerHTML='';if(v){res.append(el('div',{class:'verdict '+v[1],html:'<b>'+v[0]+'</b><span>'+v[2]+'</span>'}));
+      if(v[0]!=='Jeszcze nie innowacja')more.append(el('div',{class:'lr',text:'Typ i funkcja (można kilka):'}),el('div',{class:'btns'},...TY.map((t,i)=>btn(t,()=>{ty.has(i)?ty.delete(i):ty.add(i);draw();},'small'+(ty.has(i)?' primary':'')))),el('div',{class:'lr',text:'Zasięg nowości:'}),el('div',{class:'btns'},...ZA.map((t,i)=>btn(t,()=>{za=i;draw();},'small'+(za===i?' primary':'')))));
+      more.append(btn('Dodaj do listy',()=>{log.push([inp.value||'(bez nazwy)',v[0],[...ty].map(i=>TY[i].split(':')[0].toLowerCase()+(i?':'+TY[i].split(':')[1]:'')).join(', '),za===null?'':ZA[za]]);clear();draw();}));}
+    tab.innerHTML='';if(log.length){const t=el('table',{class:'cmp'},el('tr',{},...['Zmiana','Wynik','Typ','Zasięg'].map(x=>el('th',{text:x}))));log.forEach(r=>t.append(el('tr',{},...r.map(x=>el('td',{text:x})))));tab.append(t);}
+  }
+  draw();return{};
+}
+
+/* 6 · Adopcja */
+const FE=['Względna przewaga','Zgodność z pracą','Łatwość startu','Możliwość wypróbowania','Widoczność efektów'],CATS=['innowatorzy','wcześni naśladowcy','wczesna większość','późna większość','maruderzy'];
+const DEP=['likwidacja szkód','sprzedaż','obsługa klienta','finanse','HR','IT','marketing','prawny'];
+function mAdopt(st,p,sub){
+  const CASE=[2,1,3,4,1];let s=CASE.slice(),week=13,play=false,raf=0,last=0,prev=null,sim=adoptSim(s,52,33);
+  const cv=el('canvas',{role:'img','aria-label':'Krzywa adopcji w czasie',class:'tall',style:'--ar:16/7'}),dots=el('canvas',{role:'img','aria-label':'800 pracowników w ośmiu działach',class:'tall',style:'--ar:16/7;--arm:1/1'}),info=el('div',{class:'big'}),cat=el('div',{class:'cards five'});
+  st.append(info,cv,dots,cat);
+  const c=panelOf(p,{title:'6. Czy firma przejdzie przez przepaść?',intro:'<p>Ubezpieczyciel z ćwiczenia 7: 800 osób, każdy ma licencję asystenta AI. Po 3 miesiącach używa go 18%.</p><p>Zmieniaj pięć cech Rogersa i patrz na rok do przodu. <b>Zacznij od jednej cechy, potem popraw dwie naraz.</b></p>',ask:'Które dwa działania dają więcej niż każde osobno? Dlaczego kolejne szkolenie samo nie wystarcza?',note:'Model poglądowy, nie prognoza: każdy zaczyna używać narzędzia z własnej inicjatywy albo dlatego, że widzi je u kolegów z działu. Przy zgodności 1–2 likwidacja szkód nie ma jak zacząć, bo asystent nie widzi jej systemu.'});
+  const S=FE.map((t,i)=>slider(t,1,5,1,s[i],v=>v,v=>{prev=sim.hist;s[i]=v;run();}));
+  const W=slider('Tydzień',0,52,1,week,v=>v,v=>{stop();week=v;draw();});
+  const pb=btn('▶ Odtwórz rok',()=>{play?stop():(week=0,play=true,pb.textContent='⏸ Zatrzymaj',raf=requestAnimationFrame(tick));},'primary');
+  c.append(...S.map(x=>x.row),W.row,el('div',{class:'btns'},pb,btn('Jak w ćwiczeniu 7',()=>{prev=null;s=CASE.slice();S.forEach((x,i)=>x.set(s[i]));run();}),btn('Dostęp do systemu szkód + pokazywanie wygranych',()=>{prev=sim.hist;s=[2,4,3,4,4];S.forEach((x,i)=>x.set(s[i]));run();})));
+  function run(){sim=adoptSim(s,52,33);draw();}
+  function stop(){play=false;pb.textContent='▶ Odtwórz rok';cancelAnimationFrame(raf);}
+  function tick(t){if(!play)return;if(t-last>90){last=t;week++;W.set(week);draw();if(week>=52){stop();return;}}raf=requestAnimationFrame(tick);}
+  function draw(){
+    const v=sim.hist[week];info.innerHTML='Tydzień '+week+': używa <b>'+nf(v*100,0)+'%</b> z 800 osób. Po roku: <b>'+nf(sim.hist[52]*100,0)+'%</b>.';
+    {const{ctx,w,h}=fit(cv);if(w>10){const X=i=>40+(w-70)*i/52,Y=y=>h-26-(h-46)*y;ctx.font='12'+F;ctx.lineWidth=1;
+      [0,0.25,0.5,0.75,1].forEach(y=>{ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(40,Y(y));ctx.lineTo(w-16,Y(y));ctx.stroke();ctx.fillStyle=C.muted;ctx.textAlign='right';ctx.fillText(y*100+'%',35,Y(y)+4);});
+      ctx.textAlign='center';[0,13,26,39,52].forEach(i=>ctx.fillText('tydz. '+i,X(i),h-8));
+      ctx.setLineDash([6,5]);ctx.strokeStyle=C.c1;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(40,Y(0.16));ctx.lineTo(w-16,Y(0.16));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#8A4A05';ctx.textAlign='right';ctx.font='700 12'+F;ctx.fillText('przepaść Moore’a (ok. 16%)',w-18,Y(0.16)+15);
+      const L=(H,col,n,lw)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();for(let i=0;i<=n;i++)i?ctx.lineTo(X(i),Y(H[i])):ctx.moveTo(X(i),Y(H[i]));ctx.stroke();};
+      if(prev)L(prev,C.line,52,3);L(sim.hist,'#D9B3CC',52,2);L(sim.hist,C.accent,week,3.5);ctx.fillStyle=C.accent;ctx.beginPath();ctx.arc(X(week),Y(v),6,0,7);ctx.fill();
+      if(prev){ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.font='12'+F;ctx.fillText('szara linia: poprzednie ustawienie',46,14);}}}
+    {const{ctx,w,h}=fit(dots);if(w>10){const on=sim.snap[week],cl=w<560?2:4,cw=w/cl,ch=h*cl/8;for(let d=0;d<8;d++){const x0=(d%cl)*cw+8,y0=Math.floor(d/cl)*ch+22;let k=0;for(let j=0;j<100;j++)k+=on[j*8+d];
+        ctx.fillStyle=C.ink;ctx.textAlign='left';ctx.font='600 '+(w<480?10:12)+F;ctx.fillText(DEP[d]+' '+k+'%',x0,y0-7);const sx=(cw-16)/20,sy=(ch-30)/5,r=Math.min(sx,sy)*0.38;
+        for(let j=0;j<100;j++){ctx.fillStyle=on[j*8+d]?C.accent:'#D5D9E8';ctx.beginPath();ctx.arc(x0+(j%20+0.5)*sx,y0+(Math.floor(j/20)+0.5)*sy,r,0,7);ctx.fill();}}}}
+    const n=[0,0,0,0,0],m=[0,0,0,0,0];sim.cat.forEach((k,i)=>{n[k]++;m[k]+=sim.snap[week][i];});cat.innerHTML='';CATS.forEach((t,k)=>cat.append(el('div',{class:'card kpi'},el('small',{text:t}),el('b',{text:nf(m[k]/n[k]*100,0)+'%'}))));
+  }
+  draw();return{redraw:draw,destroy:stop};
+}
+
+/* 7 · Eksperymenty */
+function mExp(st,p){
+  const o={budget:1000,p:0.15,gate:true,test:50,full:200,quality:0.8};let seed=1,one,stats;
+  const kpi=el('div',{class:'cards'}),cv=el('canvas',{role:'img','aria-label':'Rozkład liczby udanych wdrożeń',class:'tall',style:'--ar:16/6'}),row=el('div',{class:'pilots'}),cap=el('div',{class:'stat'});
+  st.append(kpi,cv,el('div',{class:'sec',html:'<b>Jeden rok firmy</b> każdy kafelek to jeden pomysł'}),row,cap);
+  const c=panelOf(p,{title:'7. Portfel eksperymentów: jeden zakład czy wiele prób?',intro:'<p>Budżet na rok to 1 mln zł, pełny pilot kosztuje 200 tys. zł. Nikt nie wie z góry, który pomysł zadziała.</p><p><b>Bramka</b> to tani test przed pełnym pilotem: słabe pomysły zamykamy wcześnie, a pieniądze idą na kolejne próby.</p>',ask:'Ile pomysłów zamknęliście w ostatnim roku? Czy ktoś dostał za to pochwałę?',note:'Uproszczony rachunek prawdopodobieństwa, wszystkie liczby są przykładowe. „Trafność testu” mówi, jak często bramka dobrze ocenia pomysł.'});
+  c.append(check('Bramka: tani test przed pełnym pilotem',true,v=>{o.gate=v;run();}).row,slider('Szansa, że pomysł zadziała',0.05,0.5,0.05,o.p,v=>nf(v*100,0)+'%',v=>{o.p=v;run();}).row,slider('Koszt testu (tys. zł)',10,150,10,o.test,v=>v,v=>{o.test=v;run();}).row,slider('Trafność testu',0.5,0.95,0.05,o.quality,v=>nf(v*100,0)+'%',v=>{o.quality=v;run();}).row,btn('Wylosuj inny rok',()=>{seed++;run();},'primary'));
+  function run(){stats=[portfolioStats({...o,gate:false},4000,11),portfolioStats({...o,gate:true},4000,11)];one=portfolio(o,rng(seed*97+5));draw();}
+  function draw(){
+    const g=stats[1],b=stats[0],s=o.gate?g:b;kpi.innerHTML='';[['Sprawdzonych pomysłów (średnio)',nf(s.tried,1)],['Szansa na co najmniej jeden sukces',nf(s.hit*100,0)+'%'],['Udanych wdrożeń (średnio)',nf(s.avg,2)]].forEach(x=>kpi.append(el('div',{class:'card kpi'},el('small',{text:x[0]}),el('b',{text:x[1]}))));
+    const{ctx,w,h}=fit(cv);if(w>10){const mx=Math.max(...b.h,...g.h),gw=(w-20)/6;for(let k=0;k<6;k++){[[b,'#AEB4CC',0],[g,C.accent,1]].forEach(([q,col,j])=>{const bh=(h-58)*q.h[k]/mx,x=10+k*gw+gw*0.12+j*gw*0.38;ctx.fillStyle=col;ctx.fillRect(x,h-24-bh,gw*0.36,bh);ctx.fillStyle=C.ink;ctx.font='600 11'+F;ctx.textAlign='center';if(q.h[k]>0.004)ctx.fillText(nf(q.h[k]*100,0)+'%',x+gw*0.18,h-28-bh);});ctx.fillStyle=C.muted;ctx.font='12'+F;ctx.fillText(w<560?(k===5?'5+':k):k===5?'5+ udanych':k+(k===1?' udane':' udanych'),10+k*gw+gw/2,h-7);}
+      ctx.textAlign='left';ctx.font='700 12'+F;ctx.fillStyle=C.muted;ctx.fillText('■ bez bramki: '+nf(b.hit*100,0)+'% szans',w<560?w*0.36:w*0.42,14);ctx.fillStyle=C.accent;ctx.fillText('■ z bramką: '+nf(g.hit*100,0)+'% szans',w<560?w*0.36:w*0.42,30);}
+    row.innerHTML='';one.list.forEach(x=>row.append(el('div',{class:'pilot '+(x.stopped?'st':x.good?'ok':'no')},el('b',{text:x.stopped?(x.noMoney?'brak budżetu':'zamknięty'):x.good?'działa':'nie działa'}),el('small',{text:x.cost+' tys. zł'}))));
+    cap.innerHTML='W tym losowaniu: '+one.list.length+' pomysłów, udanych: <b>'+one.wins+'</b>, zostało '+one.left+' tys. zł.'+(one.list.some(x=>x.good&&x.stopped)?' Uwaga: test zamknął też pomysł, który by zadziałał. To cena bramki.':'');
+  }
+  run();return{redraw:draw};
+}
+
+/* 8 · Kultura */
+const KU=[['Bezpieczeństwo','Czy przyznanie się do błędu jest u nas bezpieczne?','Szef zaczyna spotkanie od własnego błędu z tego tygodnia.'],['Eksperymenty','Czy można sprawdzić pomysł bez zgody dwóch szczebli wyżej?','Zespół dostaje małą kwotę na próby bez pytania o zgodę.'],['Dyscyplina','Czy umiemy zamknąć projekt, który nie działa?','Każdy pilot ma datę decyzji i warunki zamknięcia przed startem.'],['Czas i zasoby','Czy ktoś ma formalnie czas na nowe rzeczy?','Dwie godziny w tygodniu wpisane w kalendarz jednej osoby.'],['Ekosystem','Czy coś wdrożyliśmy ze startupem lub uczelnią?','Jedna rozmowa z partnerem o konkretnym problemie, z terminem.'],['AI w praktyce','Czy wiemy, jakich narzędzi AI ludzie naprawdę używają?','Anonimowa ankieta z trzema pytaniami i rejestr narzędzi.'],['Szczerość','Czy mówimy wprost, że pomysł jest słaby?','W każdym przeglądzie jedna osoba ma rolę krytyka.'],['Przywództwo','Czy szefowie sami eksperymentują i mówią o porażkach?','Członek zarządu pokazuje zespołowi swój własny test AI.']];
+function mCult(st,p){
+  const v=KU.map(()=>3);const cv=el('canvas',{role:'img','aria-label':'Profil kultury innowacji',style:'aspect-ratio:4/3;max-width:640px;margin:0 auto'}),res=el('div');st.append(cv,res);
+  const c=panelOf(p,{title:'8. Audyt kultury innowacji',intro:'<p>Oceń swoją organizację w ośmiu obszarach, od 1 do 5. Do każdej oceny miej <b>dowód, a nie opinię</b>: coś, co ostatnio widziałeś.</p>',ask:'Gdzie deklaracje firmy najbardziej rozjeżdżają się z tym, co widać?',note:'Oceny zostają tylko na Twoim ekranie: strona niczego nie zapisuje i nie wysyła.'});
+  c.append(...KU.map((k,i)=>slider('<b>'+k[0]+'.</b> '+k[1],1,5,1,3,x=>x,x=>{v[i]=x;draw();}).row));
+  function draw(){
+    const{ctx,w,h}=fit(cv);if(w>10){const cx=w/2,cy=h/2+4,R=Math.min(w<480?w*0.23:w*0.32,h*0.38),n=8,A=i=>-Math.PI/2+i*2*Math.PI/n,P=(i,r)=>[cx+Math.cos(A(i))*R*r/5,cy+Math.sin(A(i))*R*r/5];
+      for(let g=1;g<=5;g++){ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<=n;i++){const q=P(i%n,g);i?ctx.lineTo(...q):ctx.moveTo(...q);}ctx.stroke();}
+      ctx.beginPath();v.forEach((x,i)=>{const q=P(i,x);i?ctx.lineTo(...q):ctx.moveTo(...q);});ctx.closePath();ctx.fillStyle='rgba(149,44,115,.18)';ctx.fill();ctx.strokeStyle=C.accent;ctx.lineWidth=3;ctx.stroke();
+      const mn=Math.min(...v);v.forEach((x,i)=>{const q=P(i,x),l=P(i,5.7),cs=Math.cos(A(i));ctx.fillStyle=x===mn&&mn<3?C.c1:C.accent;ctx.beginPath();ctx.arc(q[0],q[1],6,0,7);ctx.fill();ctx.fillStyle=C.ink;ctx.font='700 '+(w<420?11:14)+F;ctx.textAlign=cs>0.3?'left':cs<-0.3?'right':'center';ctx.fillText(KU[i][0]+' '+x,l[0],l[1]+4);});}
+    const mn=Math.min(...v),low=v.map((x,i)=>i).filter(i=>v[i]===mn),same=v.every(x=>x===v[0]);res.innerHTML='';
+    if(same)res.append(el('div',{class:'box',text:'Przesuń suwaki, a zobaczysz najsłabszy obszar i pomysł na zmianę.'}));
+    else{res.append(el('div',{class:'big',html:'Średnia <b>'+nf(v.reduce((a,b)=>a+b)/8,1)+'</b>. Najsłabszy obszar: <b>'+low.map(i=>KU[i][0].toLowerCase()).join(', ')+'</b> ('+mn+').'}));low.slice(0,3).forEach(i=>res.append(el('div',{class:'box',html:'<b>'+KU[i][0]+': zmiana na 30 dni.</b> '+KU[i][2]+' Dopiszcie: kto, do kiedy i po czym poznacie, że działa.'})));}
+  }
+  draw();return{redraw:draw};
+}
+
+const MODS=[['quiz','AI czy nie AI?',mQuiz],['rag','RAG',mRag],['rada','Rada ds. AI',mAct],['tokeny','Rachunek za tokeny',mTok],['oslo','Test Oslo',mOslo],['adopcja','Adopcja',mAdopt],['eksperymenty','Eksperymenty',mExp],['kultura','Kultura',mCult]];
+let cur=null,idx=0;
+function show(i){i=Math.max(0,Math.min(MODS.length-1,i));if(cur&&cur.destroy)cur.destroy();idx=i;const st=$('#stage'),p=$('#panel');st.innerHTML='';p.innerHTML='';cur=MODS[i][2](st,p)||{};document.querySelectorAll('#steps button').forEach((b,k)=>{b.setAttribute('aria-selected',k===i);if(k===i)b.scrollIntoView({block:'nearest',inline:'center'});});$('#ctr').textContent='Ćwiczenie '+(i+1)+' z '+MODS.length;$('#prev').disabled=i===0;$('#next').disabled=i===MODS.length-1;try{if(location.hash!=='#'+MODS[i][0])history.replaceState(null,'','#'+MODS[i][0]);}catch(e){}if(cur.redraw)requestAnimationFrame(cur.redraw);}
+const at=()=>Math.max(0,MODS.findIndex(m=>'#'+m[0]===location.hash));
+MODS.forEach((m,k)=>$('#steps').append(el('button',{type:'button',role:'tab','aria-selected':'false',onclick:()=>show(k)},el('span',{class:'n',text:k+1}),m[1])));
+$('#prev').onclick=()=>show(idx-1);$('#next').onclick=()=>show(idx+1);
+$('#pres').onclick=e=>{const on=document.documentElement.classList.toggle('present');e.currentTarget.setAttribute('aria-pressed',on);setTimeout(()=>cur&&cur.redraw&&cur.redraw(),50);};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight')show(idx+1);else if(e.key==='ArrowLeft')show(idx-1);});
+window.addEventListener('hashchange',()=>{if(at()!==idx)show(at());});
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>cur&&cur.redraw&&cur.redraw(),60);}).observe($('#stage'));
+show(at());
+})();
+</script>
+</body>
+</html>

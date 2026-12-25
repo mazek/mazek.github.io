@@ -46,3 +46,7 @@
 - title: "From an equation to an LLM"
   url: /projects/from-equation-to-llm.html
   description: "Interactive seven-step walk-through for lectures and students: linear equation, regression, neuron, small network, deep network, how an LLM works, transformer (mini-GPT). Train models in the browser (PL)."
+
+- title: "Innovation and AI lab"
+  url: /projects/innovation-lab.html
+  description: "Eight short browser exercises for lectures: AI or not, RAG, AI Act risk, token bill, Oslo innovation test, adoption simulator, experiment portfolio and innovation culture audit (PL)."
