@@ -67,6 +67,16 @@ textarea{resize:vertical;min-height:4.4em}
 .note{border-left-color:var(--muted);color:var(--muted)}
 .ask b,.bridge b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
 .panel a{color:var(--accent)}
+.mail{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px;cursor:pointer}
+.mail[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.mail .mt{font-weight:650;margin-bottom:4px}
+.mail .mp{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:6px;font-size:.85rem}
+.pbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--c1)}
+.mails{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.mails{grid-template-columns:1fr}}
+.tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:.75rem;background:var(--stage);border:1px solid var(--line);margin-right:4px}
+.tag.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .units{display:flex;flex-wrap:wrap;gap:8px}
 .unit{width:64px;font-size:.7rem;color:var(--muted);text-align:center}
 .unit canvas{border-radius:6px}
@@ -319,6 +329,47 @@ class LM{
 }
 function sampleFrom(p,r){let u=r(),s=0;for(let k=0;k<p.length;k++){s+=p[k];if(u<s)return k;}return p.length-1;}
 function detok(words){let s='';for(const w of words){s+=(/^[.,?!]$/.test(w)||s===''?'':' ')+w;}return s;}
+
+/* ---------- demo embeddingów: skip-gram w 3D ---------- */
+const SEM={
+  org:['firma','zespół','startup','bank','uczelnia','sklep'],
+  tech:['model','sieć','algorytm','system','chatbot','klasyfikator'],
+  res:['dane','czas','budżet','zaufanie','wiedza','kompetencje'],
+  act:['wdraża','buduje','testuje','ocenia','ulepsza','rozwija']
+};
+function demoCorpus(n,seed){
+  const r=rng(seed),pick=a=>a[Math.floor(r()*a.length)],out=[];
+  const T=[
+   ()=>[pick(SEM.org),pick(SEM.act),pick(SEM.tech)],
+   ()=>[pick(SEM.org),pick(SEM.act),pick(SEM.tech)],
+   ()=>[pick(SEM.org),pick(SEM.act),pick(SEM.tech)],
+   ()=>[pick(SEM.tech),'uczy','się','na',pick(SEM.res)],
+   ()=>[pick(SEM.tech),'potrzebuje',pick(SEM.res)],
+   ()=>[pick(SEM.org),'potrzebuje',pick(SEM.res)],
+   ()=>[pick(SEM.org),'inwestuje','w',pick(SEM.res)],
+   ()=>[pick(SEM.org),'i',pick(SEM.org),'współpracują']
+  ];
+  for(let i=0;i<n;i++)out.push(T[Math.floor(r()*T.length)]());
+  return out;
+}
+class SG{
+  constructor(V,d,seed,freq){
+    this.V=V;this.d=d;this.r=rng(seed);const r=this.r;
+    this.W=new Float64Array(V*d).map(()=>(r()-0.5)*1.2);this.C=new Float64Array(V*d).map(()=>(r()-0.5)*0.2);
+    const p=freq.map(f=>Math.pow(f,0.75)),sum=p.reduce((a,b)=>a+b,0);let acc=0;this.cum=p.map(x=>(acc+=x/sum));this.steps=0;
+  }
+  neg(){const u=this.r();let lo=0,hi=this.V-1;while(lo<hi){const m=(lo+hi)>>1;if(this.cum[m]<u)lo=m+1;else hi=m;}return lo;}
+  update(w,c,lr,k){
+    const d=this.d,W=this.W,C=this.C,gw=new Float64Array(d);
+    for(let j=0;j<=k;j++){
+      const t=j===0?c:this.neg(),lab=j===0?1:0;if(j>0&&t===c)continue;
+      let dot=0;for(let i=0;i<d;i++)dot+=W[w*d+i]*C[t*d+i];
+      const g=(1/(1+Math.exp(-dot))-lab)*lr;
+      for(let i=0;i<d;i++){gw[i]+=g*C[t*d+i];C[t*d+i]-=g*W[w*d+i];}
+    }
+    for(let i=0;i<d;i++)W[w*d+i]-=gw[i];this.steps++;
+  }
+}
 /*CORE-END*/
 </script>
 
@@ -391,7 +442,7 @@ const TRUE_A=7.5,TRUE_B=40;
 
 /* ====== diagram sieci ====== */
 function drawNetDiagram(ctx,w,h,C,net,o){
-  const S=net.sizes,L=S.length,mx=36,my=26,xs=i=>mx+(w-2*mx)*i/(L-1);
+  const S=net.sizes,L=S.length,mx=o.inLabels?Math.round(w*0.34):36,my=26,xs=i=>mx+(w-mx-36)*i/(L-1);
   const ys=(i,k)=>{const n=S[i],gap=Math.min(48,(h-2*my)/Math.max(n,1));return h/2+(k-(n-1)/2)*gap;};
   let mw=1;net.W.forEach(a=>a.forEach(v=>{mw=Math.max(mw,Math.abs(v));}));
   ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='center';
@@ -409,7 +460,7 @@ function drawNetDiagram(ctx,w,h,C,net,o){
     const x=xs(i),y=ys(i,k),r=S[i]>10?7:11;
     ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=C.stage;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=C.ink;ctx.stroke();
     ctx.fillStyle=C.ink;
-    if(i===0)ctx.fillText(k===0?'x₁':'x₂',x,y-r-5);
+    if(i===0){if(o.inLabels){ctx.textAlign='right';ctx.fillText(o.inLabels[k],x-r-6,y+4);ctx.textAlign='center';}else ctx.fillText(k===0?'x₁':'x₂',x,y-r-5);}
     if(i===L-1)ctx.fillText(o.outLabel||'p',x,y-r-5);
     if(o.labels&&i===L-1){ctx.fillStyle=C.muted;ctx.fillText('b='+nf(net.B[0][0],1),x,y+r+14);}
   }
@@ -500,7 +551,8 @@ function mountEquation(stage,panel){
 function mountRegression(stage,panel){
   let pts=houseData(1,14),seed=1,w=0.3,c=0.25,lr=0.15,running=false,raf=0,trace=[[0.3,0.25]],showSq=true,msg='';
   const cv=canvas('cv-plot','Wykres: dane i prosta regresji'),land=canvas('cv-land','Krajobraz błędu: parametry a i b'),read=el('div',{class:'readout'});
-  stage.append(cv,read,el('div',{class:'stat',html:'<b>Mapa błędu</b> — każdy punkt to para (a, b); ciemniej = większy błąd. Kliknij, żeby ustawić parametry. Gwiazdka = najlepsza prosta.'}),land);
+  const mathBox=el('div',{class:'readout mono',style:'font-size:.85rem;line-height:1.75'});
+  stage.append(cv,read,mathBox,el('div',{class:'stat',html:'<b>Mapa błędu</b> — każdy punkt to para (a, b); ciemniej = większy błąd. Kliknij, żeby ustawić parametry. Gwiazdka = najlepsza prosta.'}),land);
   const W_R=[-0.4,1.6],C_R=[-0.4,0.9];
   let F=null,LF=null,heat=null;
   const mse=(ww,cc)=>{let s=0;for(let i=0;i<pts.X.length;i++){const e=ww*pts.X[i]+cc-pts.Y[i];s+=e*e;}return s/pts.X.length;};
@@ -521,7 +573,7 @@ function mountRegression(stage,panel){
   const sl=sliderRow('Krok uczenia',0.01,1,0.01,lr,v=>nf(v,2),v=>{lr=v;});
   const runBtn=btn('▶ Ucz się',()=>{running?stop():start();},'primary');
   ctl.append(sa.row,sb.row,sl.row,checkRow('Pokaż błędy jako kwadraty',true,v=>{showSq=v;draw();}),
-    el('div',{class:'btns'},runBtn,btn('Krok',()=>{if(running)stop();stepGD(1);draw();}),btn('Reset parametrów',()=>{stop();w=0.3;c=0.25;trace=[[w,c]];msg='';sync();draw();})),
+    el('div',{class:'btns'},runBtn,btn('Krok',()=>{if(running)stop();stepGD(1);sync();draw();}),btn('Reset parametrów',()=>{stop();w=0.3;c=0.25;trace=[[w,c]];msg='';sync();draw();})),
     el('div',{class:'btns'},btn('Dodaj odstający punkt',()=>{pts.X.push(0.75);pts.Y.push(0.08);buildHeat();draw();}),btn('Usuń ostatni',()=>{if(pts.X.length>2){pts.X.pop();pts.Y.pop();buildHeat();draw();}}),btn('Nowe dane',()=>{seed++;pts=houseData(seed,14);buildHeat();draw();})));
   function sync(){sa.set(Math.max(0,Math.min(15,10*w)));sb.set(Math.max(-300,Math.min(600,1000*c)));}
   function stepGD(k){
@@ -536,6 +588,17 @@ function mountRegression(stage,panel){
   function loop(){if(!running)return;stepGD(2);sync();draw();const g=optimum();if(g&&Math.hypot(w-g[0],c-g[1])<2e-4){stop();return;}if(running)raf=requestAnimationFrame(loop);}
   function start(){running=true;runBtn.textContent='⏸ Zatrzymaj';raf=requestAnimationFrame(loop);}
   function stop(){running=false;runBtn.textContent='▶ Ucz się';cancelAnimationFrame(raf);}
+  function mathHTML(){
+    const n=pts.X.length;let gw=0,gc=0;
+    for(let i=0;i<n;i++){const e=w*pts.X[i]+c-pts.Y[i];gw+=2*e*pts.X[i]/n;gc+=2*e/n;}
+    const L=mse(w,c),g=optimum(),sg=v=>v<0?'('+nf(v,3)+')':nf(v,3);
+    let h='<b>Skala:</b> x = metraż/100, y = cena/1000 tys. zł; prosta y = w·x + c, czyli a = 10·w, b = 1000·c<br>'
+     +'<b>1. Błąd:</b> L = (1/n)·Σ (w·xᵢ + c − yᵢ)² = <b>'+nf(L,4)+'</b><br>'
+     +'<b>2. Gradient</b> (w którą stronę błąd rośnie): ∂L/∂w = (2/n)·Σ eᵢ·xᵢ = <b>'+nf(gw,3)+'</b>, ∂L/∂c = (2/n)·Σ eᵢ = <b>'+nf(gc,3)+'</b> &nbsp;<span class="stat">(eᵢ = w·xᵢ + c − yᵢ)</span><br>'
+     +'<b>3. Krok w przeciwną stronę</b> (przycisk Krok):<br>&nbsp;&nbsp;w ← '+nf(w,3)+' − '+nf(lr,2)+'·'+sg(gw)+' = <b>'+nf(w-lr*gw,3)+'</b><br>&nbsp;&nbsp;c ← '+nf(c,3)+' − '+nf(lr,2)+'·'+sg(gc)+' = <b>'+nf(c-lr*gc,3)+'</b><br>';
+    if(g)h+='<b>Skrót — rozwiązanie dokładne</b> (gdy gradient = 0): w* = cov(x,y)/var(x) = <b>'+nf(g[0],3)+'</b>, c* = ȳ − w*·x̄ = <b>'+nf(g[1],3)+'</b>. Spadek gradientowy dochodzi do tego samego punktu małymi krokami — a w sieciach neuronowych wzoru zamkniętego nie ma, więc zostaje tylko ta droga.';
+    return h;
+  }
   function drawScatter(){
     const{ctx,w:W,h}=fit(cv);if(W<10)return;const C=colors();F=frame(W,h,100,1000);
     axes(ctx,F,C,'metraż (m²)','cena (tys. zł)',20,200);
@@ -568,7 +631,7 @@ function mountRegression(stage,panel){
     ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(mapX(w),mapY(c),6,0,7);ctx.fill();ctx.strokeStyle=C.stage;ctx.lineWidth=2;ctx.stroke();ctx.restore();
   }
   function draw(){
-    drawScatter();drawLand();
+    drawScatter();drawLand();mathBox.innerHTML=mathHTML();
     const g=optimum(),rm=Math.sqrt(mse(w,c))*1000,rg=g?Math.sqrt(mse(g[0],g[1]))*1000:NaN;
     read.innerHTML=msg?('<b style="color:var(--neg)">'+msg+'</b>'):('Model: cena = <b>'+nf(10*w,1)+'</b> · m² '+(c<0?'−':'+')+' <b>'+nf(Math.abs(1000*c),0)+'</b> &nbsp;|&nbsp; średni błąd ≈ <b class="mono">'+nf(rm,0)+' tys. zł</b>'+(g?' <span class="stat">(najlepsza możliwa prosta: a = '+nf(10*g[0],1)+', b = '+nf(1000*g[1],0)+', błąd ≈ '+nf(rg,0)+' tys. zł)</span>':''));
   }
@@ -674,7 +737,7 @@ function mountNet(stage,panel,cfg){
 }
 
 /* ====== KROK 3: neuron ====== */
-function mountNeuron(stage,panel){
+function mountNeuronOffer(stage,panel){
   return mountNet(stage,panel,{
     data:'gauss',datasets:['gauss','xor'],fixed:[2,1],labels:true,outLabel:'σ',probe:true,formula:true,manual:true,netAR:'16/9',epf:2,lr:0.06,
     panel:{
@@ -685,6 +748,92 @@ function mountNeuron(stage,panel){
     }
   });
 }
+
+/* ====== KROK 3: wrapper z dwoma przykładami ====== */
+let neuronMode='offer';
+function mountNeuron(stage,panel){
+  const host=el('div',{style:'display:flex;flex-direction:column;gap:12px'});let sub=null;
+  const bOffer=btn('A. Oferta mieszkania (2 cechy)',()=>go('offer')),bSpam=btn('B. Filtr spamu w mailach (5 cech)',()=>go('spam'));
+  function go(m){
+    if(sub&&sub.destroy)sub.destroy();neuronMode=m;host.innerHTML='';panel.innerHTML='';
+    bOffer.classList.toggle('primary',m==='offer');bSpam.classList.toggle('primary',m==='spam');
+    sub=m==='offer'?mountNeuronOffer(host,panel):mountSpam(host,panel);
+    if(sub.redraw)requestAnimationFrame(sub.redraw);
+  }
+  stage.append(el('div',{class:'btns'},bOffer,bSpam),host);go(neuronMode);
+  return{redraw:()=>sub&&sub.redraw&&sub.redraw(),destroy:()=>sub&&sub.destroy&&sub.destroy()};
+}
+const SPAM_F=[
+  {n:'słowa „darmowy / wygraj / pilne”',s:'spam-słowa',max:3},
+  {n:'wykrzykniki i WIELKIE LITERY',s:'krzyk',max:3},
+  {n:'link do nieznanej domeny',s:'link',max:1},
+  {n:'nadawca w kontaktach',s:'znany nadawca',max:1},
+  {n:'zwrot do Ciebie po imieniu',s:'po imieniu',max:1}
+];
+const MAILS=[
+  {t:'WYGRAŁEŚ iPhone’a!!! Kliknij pilnie i odbierz darmową nagrodę',f:[3,3,1,0,0],y:1},
+  {t:'Dzień dobry Pani Anno, w załączeniu faktura za grudzień',f:[0,0,0,1,1],y:0},
+  {t:'Spotkanie zespołu jutro o 10:00',f:[0,0,0,1,0],y:0},
+  {t:'PILNE: zaktualizuj hasło do konta, inaczej zostanie zablokowane!!',f:[1,2,1,0,0],y:1},
+  {t:'Darmowy webinar o AI w firmie od naszego partnera — zapisz się',f:[1,0,1,1,0],y:0},
+  {t:'Cześć, prześlij proszę slajdy na jutro!',f:[0,1,0,1,1],y:0},
+  {t:'TANIE LEKI bez recepty!!! Tylko dziś, darmowa dostawa',f:[2,3,1,0,0],y:1},
+  {t:'Oferta współpracy dla Twojej firmy — zobacz prezentację',f:[0,0,1,0,0],y:1}
+];
+function mountSpam(stage,panel){
+  const F=SPAM_F,X=[],Y=[];
+  {const r=rng(77),sk=()=>Math.floor(r()*r()*4);
+   for(let i=0;i<240;i++){const c3=r()<0.45?1:0,c4=c3?(r()<0.6?1:0):(r()<0.1?1:0),x=[sk()/3,sk()/3,r()<0.35?1:0,c3,c4];
+     const z=5*x[0]+4*x[1]+2.5*x[2]-4*x[3]-2*x[4]-0.5;X.push(x);Y.push(r()<1/(1+Math.exp(-z))?1:0);}}
+  const net=new MLP([5,1],'tanh',5);
+  const zero=()=>{net.W[0].fill(0);net.B[0].fill(0);net.resetOpt();net.epoch=0;hist=[];stats={loss:NaN,acc:NaN};};
+  let sel=0,thr=0.5,lr=0.1,running=false,raf=0,stats={loss:NaN,acc:NaN},hist=[];zero();
+  const vec=m=>m.f.map((v,i)=>v/F[i].max);
+  const cards=MAILS.map((m,k)=>{
+    const tags=el('div',{}),pb=el('i'),res=el('span');
+    F.forEach((f,i)=>{if(m.f[i]>0)tags.append(el('span',{class:'tag on',text:f.s+(f.max>1?' ×'+m.f[i]:'')}));});
+    const b=el('button',{class:'mail',type:'button','aria-pressed':'false',onclick:()=>{sel=k;draw();}},el('div',{class:'mt',text:m.t}),tags,el('div',{class:'mp'},el('div',{class:'pbar'},pb),res));
+    return{b,pb,res};
+  });
+  const calc=el('div',{class:'readout mono',style:'font-size:.85rem'}),netCv=canvas('cv-plot','Diagram neuronu'),lossCv=canvas('cv-loss','Krzywa błędu'),status=el('div',{class:'stat mono'});
+  netCv.style.aspectRatio='16/8';lossCv.style.aspectRatio='16/3';
+  stage.append(el('div',{class:'stat',html:'<b>Przykładowe maile</b> — kliknij, żeby zobaczyć rachunek. Pasek = prawdopodobieństwo spamu wg neuronu.'}),el('div',{class:'mails'},...cards.map(c=>c.b)),calc,netCv,lossCv,status);
+  const ctl=setupPanel(panel,{
+    title:'3B. Neuron jako filtr spamu',
+    intro:'<p>To ten sam neuron, tylko z <b>pięcioma wejściami</b>: cechy maila zamienione na liczby (np. ile słów „darmowy/wygraj”, czy nadawca jest w kontaktach). Każda cecha ma <b>wagę</b>: dodatnia pcha ku spamowi, ujemna od spamu. Neuron sumuje, dodaje próg i zgniata wynik do prawdopodobieństwa.</p><p>Wagi startują od zera (neuron „nic nie wie”). Spróbuj <b>ustawić je ręcznie</b>, a potem kliknij <b>Trenuj</b>: neuron sam znajdzie wagi na 240 oznaczonych mailach.</p>',
+    ask:'Która cecha powinna ważyć najwięcej? Co z newsletterem od partnera: spam czy nie? Kogo boli bardziej: przepuszczony spam czy ważny mail w spamie?',
+    bridge:'To filtr antyspamowy z ćw. 1. Reguły „jeśli słowo X, to spam” pisze człowiek, a tu wagi wyliczają się z danych: to różnica między automatyzacją a uczeniem maszynowym. Próg decyzji (suwak) to decyzja biznesowa, nie techniczna.'
+  });
+  const sw=F.map((f,i)=>sliderRow('w'+'₁₂₃₄₅'[i]+' — '+f.n,-8,8,0.1,0,v=>nf(v,1),v=>{stop();net.W[0][i]=v;net.resetOpt();draw();}));
+  const sb=sliderRow('b — bias (nastawienie bazowe)',-8,8,0.1,0,v=>nf(v,1),v=>{stop();net.B[0][0]=v;net.resetOpt();draw();});
+  ctl.append(...sw.map(x=>x.row),sb.row,
+    sliderRow('Próg: od jakiego prawdopodobieństwa uznajemy spam',0.1,0.9,0.05,thr,v=>nf(v*100,0)+'%',v=>{thr=v;draw();}).row,
+    sliderRow('Krok uczenia',0.01,0.5,0.01,lr,v=>nf(v,2),v=>{lr=v;}).row);
+  const runBtn=btn('▶ Trenuj',()=>{running?stop():start();},'primary');
+  ctl.append(el('div',{class:'btns'},runBtn,btn('Krok ×10',()=>{stop();for(let k=0;k<10;k++)stats=net.trainEpoch(X,Y,lr);hist.push(stats.loss);sync();draw();}),btn('Wyzeruj wagi',()=>{stop();zero();sync();draw();})));
+  function sync(){const c=v=>Math.max(-8,Math.min(8,v));sw.forEach((x,i)=>x.set(c(net.W[0][i])));sb.set(c(net.B[0][0]));}
+  function start(){running=true;runBtn.textContent='⏸ Zatrzymaj';raf=requestAnimationFrame(loop);}
+  function stop(){running=false;runBtn.textContent='▶ Trenuj';cancelAnimationFrame(raf);}
+  function loop(){if(!running)return;for(let k=0;k<3;k++)stats=net.trainEpoch(X,Y,lr);hist.push(stats.loss);if(hist.length>1500)hist=hist.filter((_,i)=>i%2===0);sync();draw();if(net.epoch>=20000){stop();return;}raf=requestAnimationFrame(loop);}
+  function draw(){
+    const C=colors();
+    MAILS.forEach((m,k)=>{const p=net.predict(vec(m)),spam=p>thr,c=cards[k];c.b.setAttribute('aria-pressed',k===sel?'true':'false');
+      c.pb.style.width=(p*100).toFixed(0)+'%';
+      c.res.innerHTML='<b>'+nf(p*100,0)+'%</b> → '+(spam?'<b style="color:var(--c1)">SPAM</b>':'OK')+' <span class="stat">(naprawdę: '+(m.y?'spam':'OK')+(spam===(m.y===1)?' ✓':' ✗')+')</span>';});
+    const m=MAILS[sel],x=vec(m);let z=net.B[0][0],rows='';
+    F.forEach((f,i)=>{const t=net.W[0][i]*x[i];z+=t;rows+='<tr><td>'+f.n+'</td><td>'+nf(x[i],2)+'</td><td>'+nf(net.W[0][i],2)+'</td><td style="color:'+(t>0.005?'var(--c1)':(t<-0.005?'var(--c0)':'var(--muted)'))+'"><b>'+nf(t,2)+'</b></td></tr>';});
+    const p=1/(1+Math.exp(-z));
+    calc.innerHTML='<b>„'+m.t+'”</b><table class="cmp mono"><tr><th>cecha</th><th>wartość x</th><th>waga w</th><th>wkład w·x</th></tr>'+rows+'<tr><td>bias b</td><td></td><td></td><td><b>'+nf(net.B[0][0],2)+'</b></td></tr></table>z = Σ w·x + b = <b>'+nf(z,2)+'</b> &nbsp;→&nbsp; P(spam) = σ(z) = <b>'+nf(p,2)+'</b> <span class="stat">(pomarańczowy wkład = ku spamowi, niebieski = od spamu)</span>';
+    {const f=fit(netCv);if(f.w>10)drawNetDiagram(f.ctx,f.w,f.h,C,net,{inLabels:F.map(q=>q.s),outLabel:'P(spam)'});}
+    {const{ctx,w,h}=fit(lossCv);if(w>10){ctx.fillStyle=C.muted;ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('błąd w czasie uczenia',6,14);
+      if(hist.length>1){const mx=Math.max(0.75,hist[0]),n=hist.length;ctx.strokeStyle=C.accent;ctx.lineWidth=2;ctx.beginPath();hist.forEach((v,i)=>{const px=6+(w-12)*i/(n-1),py=h-6-(h-26)*Math.min(1,v/mx);i?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.stroke();}}}
+    let ok=0,fa=0,fn=0;X.forEach((v,i)=>{const sp=net.predict(v)>thr;if(sp===(Y[i]===1))ok++;else if(sp)fa++;else fn++;});
+    status.innerHTML='Epoka: <b>'+net.epoch+'</b> &nbsp; Trafność na 240 mailach: <b>'+nf(ok/X.length*100,0)+'%</b><br>Fałszywe alarmy (dobry mail w spamie): <b>'+fa+'</b> &nbsp; Przepuszczony spam: <b>'+fn+'</b>';
+  }
+  sync();
+  return{redraw:draw,destroy:stop};
+}
+
 /* ====== KROK 4: prosta sieć ====== */
 function mountSmallNet(stage,panel){
   return mountNet(stage,panel,{
@@ -724,16 +873,17 @@ function mountLLM(stage,panel){
   const box=el('textarea',{rows:3,'aria-label':'Początek tekstu',placeholder:'Wpisz początek zdania albo kliknij podpowiedź…'});box.value=LMS.text;
   const starters=['kultura innowacji','sztuczna inteligencja','model językowy','dobry zespół','firma'];
   const stBar=el('div',{class:'btns'},...starters.map(s=>btn(s,()=>{setText(s);},'')));
-  const chips=el('div',{class:'chips'}),vec=el('div'),bars=el('div',{class:'bars'}),lossCv=canvas('cv-loss','Krzywa błędu modelu'),info=el('div',{class:'stat'});
+  const space=el('div',{class:'col'}),chips=el('div',{class:'chips'}),vec=el('div'),bars=el('div',{class:'bars'}),lossCv=canvas('cv-loss','Krzywa błędu modelu'),info=el('div',{class:'stat'});
   const pipe=el('div',{class:'pipe',html:'<span class="b have">tekst</span><span class="a">→</span><span class="b have">tokeny (słowa)</span><span class="a">→</span><span class="b have">wektory liczb</span><span class="a">→</span><span class="b">uwaga: słowa „patrzą” na kontekst</span><span class="a">→</span><span class="b have">sieć neuronowa (jak w krokach 3–5)</span><span class="a">→</span><span class="b have">prawdopodobieństwa</span><span class="a">→</span><span class="b have">następne słowo ↺</span>'});
   stage.append(el('div',{class:'stat',html:'<b>1. Tekst</b> — model dopisuje słowo po słowie:'}),box,stBar,
     el('div',{class:'stat',html:'<b>2. Tokeny</b> — tekst cięty na kawałki, każdy ma numer w słowniku:'}),chips,
     el('div',{class:'stat',html:'<b>3. Wektory</b> — każde z 2 ostatnich słów to 8 liczb (to widzi sieć):'}),vec,
+    el('div',{class:'stat',html:'<b>3b. Skąd te liczby „wiedzą”, co słowo znaczy?</b> Przestrzeń znaczeń w 3D:'}),space,
     el('div',{class:'stat',html:'<b>4. Prawdopodobieństwa</b> — co dalej? (kliknij słowo, żeby je dopisać)'}),bars,
     el('div',{class:'stat',html:'<b>Droga tekstu przez prawdziwy LLM</b> (pogrubione ma nasz mini-model):'}),pipe);
   const ctl=setupPanel(panel,{
     title:'6. Jak działa LLM — to samo, tylko przewiduje następne słowo',
-    intro:'<p>Duży model językowy to <b>sieć neuronowa</b> jak w krokach 3–5. Zamiast punktu (x₁, x₂) dostaje <b>słowa zamienione na liczby</b>, a zamiast „tak/nie” zwraca <b>prawdopodobieństwo każdego możliwego następnego słowa</b>. Wybiera jedno, dopisuje i powtarza.</p><p>Ten mini-model uczy się w Twojej przeglądarce na ~400 słowach tekstu o innowacjach. Najpierw <b>nieuczony</b> (losowe podpowiedzi), potem naciśnij <b>Trenuj</b>.</p>',
+    intro:'<p>Duży model językowy to <b>sieć neuronowa</b> jak w krokach 3–5. Zamiast punktu (x₁, x₂) dostaje <b>słowa zamienione na liczby</b>, a zamiast „tak/nie” zwraca <b>prawdopodobieństwo każdego możliwego następnego słowa</b>. Wybiera jedno, dopisuje i powtarza.</p><p>Ten mini-model uczy się w Twojej przeglądarce na ~400 słowach tekstu o innowacjach. Najpierw <b>nieuczony</b> (losowe podpowiedzi), potem naciśnij <b>Trenuj</b>.</p><p>W sekcji <b>3b</b> zobaczysz w 3D, jak słowa dostają „adresy” w przestrzeni, czyli czym jest <b>wektor (embedding)</b> słowa.</p>',
     ask:'Skąd model „wie”, co dalej? Czy to samo, co „rozumie”? Co zmienia temperatura?',
     bridge:'LLM to maszyna przewidująca kolejne słowo na bazie danych treningowych. Stąd siła (płynność, wiedza) i ryzyka (halucynacje, uprzedzenia danych) — i potrzeba nadzoru człowieka.',
     extra:'Prawdziwe modele mają też mechanizm <b>uwagi (attention)</b>, którego tu nie ma. Zobacz go na żywo: <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a>, <a href="https://animatedllm.github.io" target="_blank" rel="noopener">AnimatedLLM</a>, <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>.'
@@ -776,7 +926,84 @@ function mountLLM(stage,panel){
   }
   box.addEventListener('input',()=>{LMS.text=box.value;render();});
   render();
-  return{redraw:render,destroy(){stopTrain();stopGen();}};
+  const emb=mountEmbed3D(space);
+  return{redraw(){render();emb.redraw();},destroy(){stopTrain();stopGen();emb.destroy();}};
+}
+
+
+/* ====== 3D: przestrzeń znaczeń (embeddingi) ====== */
+const CATN={org:'organizacje',tech:'technologie AI',res:'zasoby',act:'czynności',fn:'słowa funkcyjne'};
+function embInit(){
+  if(LMS.sg)return;
+  const sent=demoCorpus(700,3),vocab=[],stoi=new Map(),freq=[];
+  const id=w=>{if(!stoi.has(w)){stoi.set(w,vocab.length);vocab.push(w);freq.push(0);}freq[stoi.get(w)]++;return stoi.get(w);};
+  const seqs=sent.map(q=>q.map(id)),pairs=[];
+  seqs.forEach(q=>q.forEach((w,i)=>{for(let o=-2;o<=2;o++){if(!o)continue;const j=i+o;if(j>=0&&j<q.length)pairs.push([w,q[j]]);}}));
+  LMS.sgD={vocab,stoi,pairs,freq,tokens:freq.reduce((a,b)=>a+b,0),cat:vocab.map(w=>Object.keys(SEM).find(c=>SEM[c].includes(w))||'fn')};
+  LMS.sg=new SG(vocab.length,3,1,freq);LMS.sgR=rng(4);
+  if(!LMS.view)LMS.view={yaw:0.7,pitch:0.35,sc:60};
+}
+function mountEmbed3D(host){
+  embInit();const D=LMS.sgD,V=D.vocab,Vn=V.length,EPOCHS=40;
+  let sel=D.stoi.get('firma'),auto=true,showAll=false,training=false,raf=0,drag=null,proj=[];
+  const cv=el('canvas',{role:'img','aria-label':'Przestrzeń znaczeń słów w 3D'});cv.style.aspectRatio='16/10';cv.style.cursor='grab';cv.style.touchAction='none';
+  const info=el('div',{class:'readout mono',style:'font-size:.85rem;line-height:1.65'}),stat=el('div',{class:'stat mono'});
+  const trainBtn=btn('▶ Trenuj embeddingi',()=>{training?stopT():startT();},'primary');
+  const chkAuto=checkRow('Obracaj automatycznie',true,v=>{auto=v;}),chkAll=checkRow('Pokaż nazwy wszystkich słów',false,v=>{showAll=v;});
+  const legend=el('div',{class:'legend'});
+  const colOf=(C,c)=>({org:C.c0,tech:C.accent,res:C.c1,act:C.pos,fn:C.muted}[c]);
+  const cssv={org:'--c0',tech:'--accent',res:'--c1',act:'--pos',fn:'--muted'};
+  Object.keys(CATN).forEach(c=>legend.append(el('span',{html:'<i class="dot" style="background:var('+cssv[c]+')"></i>'+CATN[c]})));
+  host.append(el('div',{class:'btns'},trainBtn,btn('Reset (losowe położenia)',()=>{stopT();LMS.sg=null;embInit();},''),chkAuto,chkAll),cv,legend,info,stat,
+    el('div',{class:'note',html:'<b>Jak to czytać</b><br>• Każde słowo to punkt, a jego 3 współrzędne to <b>wektor słowa (embedding)</b>.<br>• Na starcie punkty leżą losowo. Kliknij <b>Trenuj</b>: model czyta tysiące krótkich zdań i przesuwa słowa tak, by te używane w podobnych miejscach były blisko siebie.<br>• Nikt nie podał modelowi znaczenia „firmy” ani „modelu”. Kolory dodałem tylko do wizualizacji, a słowa o tej samej roli same się zgrupowały. <b>Znaczenie to położenie wynikające z użycia.</b><br>• W prawdziwym LLM wektor ma setki do tysięcy współrzędnych (tu: 3), więc mieści się w nim znacznie więcej odcieni znaczenia.<br>• Kliknij punkt, żeby zobaczyć jego wektor i najbliższych sąsiadów. Przeciągnij, żeby obrócić.<br><span class="stat">To demo uczy się metodą skip-gram (jak word2vec) na ok. '+D.tokens+' słowach z prostych wzorców zdań, a nie na wektorach mini-modelu powyżej, bo ten ma za mało danych, by znaczenie było czytelne.</span>'}));
+  function startT(){training=true;trainBtn.textContent='⏸ Zatrzymaj';}
+  function stopT(){training=false;trainBtn.textContent='▶ Trenuj embeddingi';}
+  const vec=i=>[LMS.sg.W[i*3],LMS.sg.W[i*3+1],LMS.sg.W[i*3+2]];
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  function nearest(i,k){const a=vec(i);return V.map((w,j)=>[j,dist(a,vec(j))]).filter(x=>x[0]!==i).sort((p,q)=>p[1]-q[1]).slice(0,k);}
+  function frame(){
+    raf=requestAnimationFrame(frame);
+    if(training){for(let k=0;k<500;k++){const pr=D.pairs[(LMS.sgR()*D.pairs.length)|0];LMS.sg.update(pr[0],pr[1],0.05,5);}if(LMS.sg.steps>=EPOCHS*D.pairs.length)stopT();}
+    if(auto&&!drag)LMS.view.yaw+=0.004;
+    draw();
+  }
+  function draw(){
+    const{ctx,w,h}=fit(cv);if(w<10)return;const C=colors(),Vw=LMS.view,W=LMS.sg.W;
+    let c0=[0,0,0],nc=0;V.forEach((wd,i)=>{if(D.cat[i]!=='fn'){const v=vec(i);c0[0]+=v[0];c0[1]+=v[1];c0[2]+=v[2];nc++;}});c0=c0.map(x=>x/nc);
+    let mx=1.2;V.forEach((wd,i)=>{if(D.cat[i]==='fn')return;const v=vec(i);mx=Math.max(mx,Math.hypot(v[0]-c0[0],v[1]-c0[1],v[2]-c0[2]));});
+    Vw.sc+=(0.40*Math.min(w,h)/mx-Vw.sc)*0.1;
+    const cy_=Math.cos(Vw.yaw),sy=Math.sin(Vw.yaw),cp=Math.cos(Vw.pitch),sp=Math.sin(Vw.pitch),cx=w/2,cyy=h/2;
+    const P=(x,y,z)=>{const x1=x*cy_+z*sy,z1=-x*sy+z*cy_,y2=y*cp-z1*sp,z2=y*sp+z1*cp,dep=z2*Vw.sc,pe=900/(900-dep);return{x:cx+x1*Vw.sc*pe,y:cyy-y2*Vw.sc*pe,z:z2/mx,pe};};
+    // osie
+    ctx.lineWidth=1;ctx.strokeStyle=C.line;ctx.fillStyle=C.muted;ctx.font='11px Archivo,system-ui,sans-serif';ctx.textAlign='center';
+    [[1,0,0,'oś 1'],[0,1,0,'oś 2'],[0,0,1,'oś 3']].forEach(a=>{const e=mx*1.15,p0=P(-a[0]*e,-a[1]*e,-a[2]*e),p1=P(a[0]*e,a[1]*e,a[2]*e);ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.stroke();ctx.fillText(a[3],p1.x,p1.y-4);});
+    proj=V.map((wd,i)=>{const v=vec(i),q=P(v[0]-c0[0],v[1]-c0[1],v[2]-c0[2]);q.i=i;return q;});
+    const order=proj.slice().sort((a,b)=>a.z-b.z);
+    // linie do sąsiadów
+    if(sel!=null){ctx.strokeStyle=C.accent;ctx.globalAlpha=0.55;ctx.lineWidth=1.5;nearest(sel,4).forEach(n=>{ctx.beginPath();ctx.moveTo(proj[sel].x,proj[sel].y);ctx.lineTo(proj[n[0]].x,proj[n[0]].y);ctx.stroke();});ctx.globalAlpha=1;}
+    ctx.textAlign='left';ctx.font='12px Archivo,system-ui,sans-serif';
+    order.forEach(q=>{
+      const c=D.cat[q.i],col=colOf(C,c),al=Math.max(0.35,Math.min(1,0.7+0.3*q.z)),r=(c==='fn'?4.5:7.5)*q.pe;
+      ctx.globalAlpha=al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q.x,q.y,r,0,7);ctx.fill();
+      if(q.i===sel){ctx.globalAlpha=1;ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(q.x,q.y,r+4,0,7);ctx.stroke();}
+      if(c!=='fn'||showAll||q.i===sel){ctx.globalAlpha=Math.max(0.55,al);ctx.lineWidth=3;ctx.strokeStyle=C.stage;ctx.strokeText(V[q.i],q.x+r+3,q.y+4);ctx.fillStyle=C.ink;ctx.fillText(V[q.i],q.x+r+3,q.y+4);}
+      ctx.globalAlpha=1;
+    });
+    // opis
+    if(sel!=null){const v=vec(sel),nn=nearest(sel,5);
+      info.innerHTML='<b>„'+V[sel]+'”</b> = wektor <b>['+v.map(x=>nf(x,2)).join(' ; ')+']</b> — to „adres” słowa w przestrzeni.<br>Najbliżej: '+nn.map(n=>'<b>'+V[n[0]]+'</b> <span class="stat">('+nf(n[1],2)+')</span>').join(', ');}
+    else info.textContent='Kliknij punkt, żeby zobaczyć wektor słowa.';
+    let ok=0,n=0;V.forEach((wd,i)=>{if(D.cat[i]==='fn')return;n++;if(D.cat[nearest(i,1)[0][0]]===D.cat[i])ok++;});
+    stat.innerHTML='Epoka: <b>'+nf(LMS.sg.steps/D.pairs.length,1)+'</b> / '+EPOCHS+' &nbsp; Słów, których najbliższy sąsiad pochodzi z tej samej grupy: <b>'+nf(ok/n*100,0)+'%</b> <span class="stat">(grup model nie zna, to tylko miernik)</span>';
+  }
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0};cv.style.cursor='grabbing';});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);LMS.view.yaw+=dx*0.01;LMS.view.pitch=Math.max(-1.4,Math.min(1.4,LMS.view.pitch+dy*0.01));});
+  cv.addEventListener('pointerup',e=>{
+    const moved=drag?drag.moved:99;drag=null;cv.style.cursor='grab';
+    if(moved<6){const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=22;proj.forEach(q=>{const d=Math.hypot(q.x-px,q.y-py);if(d<bd){bd=d;best=q.i;}});if(best!=null)sel=best;}
+  });
+  raf=requestAnimationFrame(frame);
+  return{redraw:draw,destroy(){cancelAnimationFrame(raf);}};
 }
 
 init();
