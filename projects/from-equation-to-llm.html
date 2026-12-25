@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Od równania do LLM — interaktywna ścieżka w 6 krokach</title>
-<meta name="description" content="Sześć interaktywnych kroków: równanie liniowe, regresja, neuron, prosta sieć, sieć głęboka, model językowy. Trenuj modele w przeglądarce i zobacz, jak działa AI.">
+<title>Od równania do LLM — interaktywna ścieżka w 7 krokach</title>
+<meta name="description" content="Siedem interaktywnych kroków: równanie liniowe, regresja, neuron, prosta sieć, sieć głęboka, model językowy, transformer (GPT). Trenuj modele w przeglądarce i zobacz, jak działa AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -107,6 +107,13 @@ table.cmp th{color:var(--muted);font-weight:650}
 .bottom .ctr{color:var(--muted);min-width:6em;text-align:center;font-variant-numeric:tabular-nums}
 .hint{color:var(--muted);font-size:.78rem}
 @media(max-width:520px){h1{font-size:1.5rem}.hint{display:none}.wrap{padding-bottom:150px}}
+.sec{margin-top:16px;padding-top:10px;border-top:2px solid var(--line);font-size:.92rem;color:var(--muted);line-height:1.45}
+.sec:first-child{margin-top:0;border-top:0;padding-top:0}
+.sec b{color:var(--ink);font-size:1rem}
+.genbox{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--stage);min-height:2.6em;font-weight:560}
+.route{margin:4px 0 8px;padding-left:1.3em}.route li{margin:2px 0}
+.chip.on{border-color:var(--accent);border-width:2px;background:#FBEFF6}
+button.chip{cursor:pointer;font:inherit;color:inherit}
 </style>
 </head>
 <body>
@@ -114,7 +121,7 @@ table.cmp th{color:var(--muted);font-weight:650}
 <header class="top">
   <a class="home-link" href="/#from-equation-to-llm">← marcinmazurek.com</a>
   <h1>Od równania do LLM</h1>
-  <p class="sub">Sześć kroków, jeden pomysł: model to funkcja z pokrętłami, a uczenie to kręcenie nimi, aż błąd spadnie. Wszystko działa w Twojej przeglądarce — klikaj, przeciągaj, trenuj.</p>
+  <p class="sub">Siedem kroków, jeden pomysł: model to funkcja z pokrętłami, a uczenie to kręcenie nimi, aż błąd spadnie. Wszystko działa w Twojej przeglądarce — klikaj, przeciągaj, trenuj.</p>
 </header>
 <nav class="steps" id="steps" role="tablist" aria-label="Kroki"></nav>
 <main class="app">
@@ -370,6 +377,92 @@ class SG{
     for(let i=0;i<d;i++)W[w*d+i]-=gw[i];this.steps++;
   }
 }
+/* ---------- mini-transformer (GPT): 1 blok, 2 głowice uwagi, bez normalizacji ---------- */
+class TF{
+  constructor(V,d,H,F,L,seed){
+    this.V=V;this.d=d;this.H=H;this.dh=d/H;this.F=F;this.L=L;const r=rng(seed);
+    const u=(n,sc)=>{const a=new Float64Array(n);for(let i=0;i<n;i++)a[i]=(r()*2-1)*sc;return a;};
+    const sd=Math.sqrt(3/d),sf=Math.sqrt(6/(d+F));
+    this.E=u(V*d,0.3);this.Pe=u(L*d,0.3);
+    this.Wq=u(d*d,sd);this.Wk=u(d*d,sd);this.Wv=u(d*d,sd);this.Wo=u(d*d,sd);
+    this.W1=u(d*F,sf);this.b1=new Float64Array(F);this.W2=u(F*d,sf);this.b2=new Float64Array(d);
+    this.U=u(V*d,Math.sqrt(6/(d+V)));
+    this.P=[this.E,this.Pe,this.Wq,this.Wk,this.Wv,this.Wo,this.W1,this.b1,this.W2,this.b2,this.U];
+    this.M=this.P.map(a=>new Float64Array(a.length));this.Vv=this.P.map(a=>new Float64Array(a.length));
+    this.t=0;this.steps=0;
+  }
+  params(){return this.P.reduce((s,a)=>s+a.length,0);}
+  fwd(ids){
+    const T=ids.length,d=this.d,H=this.H,dh=this.dh,F=this.F,V=this.V,sc=1/Math.sqrt(dh);
+    const mm=(X,W,ni,no)=>{const Y=new Float64Array(T*no);for(let t=0;t<T;t++)for(let i=0;i<ni;i++){const x=X[t*ni+i];if(x===0)continue;for(let j=0;j<no;j++)Y[t*no+j]+=x*W[i*no+j];}return Y;};
+    const x0=new Float64Array(T*d);
+    for(let t=0;t<T;t++)for(let i=0;i<d;i++)x0[t*d+i]=this.E[ids[t]*d+i]+this.Pe[t*d+i];
+    const q=mm(x0,this.Wq,d,d),k=mm(x0,this.Wk,d,d),v=mm(x0,this.Wv,d,d),o=new Float64Array(T*d),A=[];
+    for(let h=0;h<H;h++){
+      const a=new Float64Array(T*T),off=h*dh;
+      for(let t=0;t<T;t++){
+        let mx=-Infinity;
+        for(let u=0;u<=t;u++){let s=0;for(let j=0;j<dh;j++)s+=q[t*d+off+j]*k[u*d+off+j];s*=sc;a[t*T+u]=s;if(s>mx)mx=s;}
+        let z=0;for(let u=0;u<=t;u++){const e=Math.exp(a[t*T+u]-mx);a[t*T+u]=e;z+=e;}
+        for(let u=0;u<=t;u++){a[t*T+u]/=z;const w=a[t*T+u];for(let j=0;j<dh;j++)o[t*d+off+j]+=w*v[u*d+off+j];}
+      }
+      A.push(a);
+    }
+    const ao=mm(o,this.Wo,d,d),x1=new Float64Array(T*d);for(let i=0;i<T*d;i++)x1[i]=x0[i]+ao[i];
+    const z1=mm(x1,this.W1,d,F),f=new Float64Array(T*F);
+    for(let t=0;t<T;t++)for(let j=0;j<F;j++){const z=z1[t*F+j]+this.b1[j];z1[t*F+j]=z;f[t*F+j]=z>0?z:0;}
+    const m=mm(f,this.W2,F,d),x2=new Float64Array(T*d);
+    for(let t=0;t<T;t++)for(let i=0;i<d;i++)x2[t*d+i]=x1[t*d+i]+m[t*d+i]+this.b2[i];
+    const lg=new Float64Array(T*V);
+    for(let t=0;t<T;t++)for(let c=0;c<V;c++){let s=0;for(let i=0;i<d;i++)s+=x2[t*d+i]*this.U[c*d+i];lg[t*V+c]=s;}
+    return{T,x0,q,k,v,A,o,x1,z1,f,x2,lg};
+  }
+  probsAt(lg,t,temp){const V=this.V,p=new Float64Array(V);let m=-Infinity;for(let c=0;c<V;c++)m=Math.max(m,lg[t*V+c]/temp);let s=0;for(let c=0;c<V;c++){p[c]=Math.exp(lg[t*V+c]/temp-m);s+=p[c];}for(let c=0;c<V;c++)p[c]/=s;return p;}
+  next(ids,temp){const c=this.fwd(ids);return this.probsAt(c.lg,ids.length-1,temp);}
+  lossGrad(seqs,G){
+    const d=this.d,H=this.H,dh=this.dh,F=this.F,V=this.V,sc=1/Math.sqrt(dh);let loss=0,N=0;
+    for(const s of seqs)N+=s.length-1;
+    const[gE,gPe,gWq,gWk,gWv,gWo,gW1,gb1,gW2,gb2,gU]=G;
+    for(const seq of seqs){
+      const ids=seq.slice(0,-1),T=ids.length,c=this.fwd(ids);
+      const dx2=new Float64Array(T*d);
+      for(let t=0;t<T;t++){
+        const p=this.probsAt(c.lg,t,1),y=seq[t+1];loss+=-Math.log(p[y]+1e-12);p[y]-=1;
+        for(let k=0;k<V;k++){const g=p[k]/N;if(g===0)continue;for(let i=0;i<d;i++){gU[k*d+i]+=g*c.x2[t*d+i];dx2[t*d+i]+=g*this.U[k*d+i];}}
+      }
+      // x2 = x1 + f W2 + b2
+      const dx1=Float64Array.from(dx2),df=new Float64Array(T*F);
+      for(let t=0;t<T;t++)for(let i=0;i<d;i++)gb2[i]+=dx2[t*d+i];
+      for(let t=0;t<T;t++)for(let j=0;j<F;j++){const fj=c.f[t*F+j];let a=0;for(let i=0;i<d;i++){const g=dx2[t*d+i];gW2[j*d+i]+=fj*g;a+=g*this.W2[j*d+i];}df[t*F+j]=c.z1[t*F+j]>0?a:0;}
+      for(let t=0;t<T;t++)for(let j=0;j<F;j++){const g=df[t*F+j];if(g===0)continue;gb1[j]+=g;}
+      for(let t=0;t<T;t++)for(let i=0;i<d;i++){const x=c.x1[t*d+i];let a=0;for(let j=0;j<F;j++){const g=df[t*F+j];gW1[i*F+j]+=x*g;a+=g*this.W1[i*F+j];}dx1[t*d+i]+=a;}
+      // x1 = x0 + o Wo
+      const dx0=Float64Array.from(dx1),dO=new Float64Array(T*d);
+      for(let t=0;t<T;t++)for(let i=0;i<d;i++){const x=c.o[t*d+i];let a=0;for(let j=0;j<d;j++){const g=dx1[t*d+j];gWo[i*d+j]+=x*g;a+=g*this.Wo[i*d+j];}dO[t*d+i]=a;}
+      const dq=new Float64Array(T*d),dk=new Float64Array(T*d),dv=new Float64Array(T*d);
+      for(let h=0;h<H;h++){
+        const off=h*dh,A=c.A[h];
+        for(let t=0;t<T;t++){
+          const dA=new Float64Array(t+1);let dot=0;
+          for(let u=0;u<=t;u++){let a=0;for(let j=0;j<dh;j++){a+=dO[t*d+off+j]*c.v[u*d+off+j];dv[u*d+off+j]+=A[t*T+u]*dO[t*d+off+j];}dA[u]=a;dot+=A[t*T+u]*a;}
+          for(let u=0;u<=t;u++){const ds=A[t*T+u]*(dA[u]-dot)*sc;for(let j=0;j<dh;j++){dq[t*d+off+j]+=ds*c.k[u*d+off+j];dk[u*d+off+j]+=ds*c.q[t*d+off+j];}}
+        }
+      }
+      const back=(dY,W,gW)=>{for(let t=0;t<T;t++)for(let i=0;i<d;i++){const x=c.x0[t*d+i];let a=0;for(let j=0;j<d;j++){const g=dY[t*d+j];gW[i*d+j]+=x*g;a+=g*W[i*d+j];}dx0[t*d+i]+=a;}};
+      back(dq,this.Wq,gWq);back(dk,this.Wk,gWk);back(dv,this.Wv,gWv);
+      for(let t=0;t<T;t++)for(let i=0;i<d;i++){gE[ids[t]*d+i]+=dx0[t*d+i];gPe[t*d+i]+=dx0[t*d+i];}
+    }
+    return loss/N;
+  }
+  trainBatch(seqs,lr){
+    const G=this.P.map(a=>new Float64Array(a.length)),loss=this.lossGrad(seqs,G);
+    this.t++;const b1=0.9,b2=0.999,c1=1-Math.pow(b1,this.t),c2=1-Math.pow(b2,this.t);
+    for(let q=0;q<this.P.length;q++){const P=this.P[q],g=G[q],M=this.M[q],Vv=this.Vv[q];
+      for(let i=0;i<P.length;i++){const gi=g[i];M[i]=b1*M[i]+(1-b1)*gi;Vv[i]=b2*Vv[i]+(1-b2)*gi*gi;P[i]-=lr*(M[i]/c1)/(Math.sqrt(Vv[i]/c2)+1e-8);}}
+    this.steps++;return loss;
+  }
+}
+function buildSeqs(sentences,vocab){const dot=vocab.stoi.get('.');return sentences.map(s=>[dot,...tokenize(s).map(w=>vocab.stoi.has(w)?vocab.stoi.get(w):0)]);}
 /*CORE-END*/
 </script>
 
@@ -489,7 +582,8 @@ const STEPS=[
   {n:'Neuron',mount:mountNeuron},
   {n:'Prosta sieć',mount:mountSmallNet},
   {n:'Sieć głęboka',mount:mountDeepNet},
-  {n:'Jak działa LLM',mount:mountLLM}
+  {n:'Jak działa LLM',mount:mountLLM},
+  {n:'Transformer',mount:mountTransformer}
 ];
 let idx=0;
 function show(i){
@@ -870,31 +964,39 @@ function lmInit(){
 }
 function mountLLM(stage,panel){
   lmInit();const V=LMS.vocab;let T=1,training=false,raf=0,gen=null;
-  const box=el('textarea',{rows:3,'aria-label':'Początek tekstu',placeholder:'Wpisz początek zdania albo kliknij podpowiedź…'});box.value=LMS.text;
+  const box=el('textarea',{rows:2,'aria-label':'Początek tekstu',placeholder:'Wpisz początek zdania albo kliknij podpowiedź…'});box.value=LMS.text;
   const starters=['kultura innowacji','sztuczna inteligencja','model językowy','dobry zespół','firma'];
   const stBar=el('div',{class:'btns'},...starters.map(s=>btn(s,()=>{setText(s);},'')));
-  const space=el('div',{class:'col'}),chips=el('div',{class:'chips'}),vec=el('div'),bars=el('div',{class:'bars'}),lossCv=canvas('cv-loss','Krzywa błędu modelu'),info=el('div',{class:'stat'});
-  const pipe=el('div',{class:'pipe',html:'<span class="b have">tekst</span><span class="a">→</span><span class="b have">tokeny (słowa)</span><span class="a">→</span><span class="b have">wektory liczb</span><span class="a">→</span><span class="b">uwaga: słowa „patrzą” na kontekst</span><span class="a">→</span><span class="b have">sieć neuronowa (jak w krokach 3–5)</span><span class="a">→</span><span class="b have">prawdopodobieństwa</span><span class="a">→</span><span class="b have">następne słowo ↺</span>'});
-  stage.append(el('div',{class:'stat',html:'<b>1. Tekst</b> — model dopisuje słowo po słowie:'}),box,stBar,
-    el('div',{class:'stat',html:'<b>2. Tokeny</b> — tekst cięty na kawałki, każdy ma numer w słowniku:'}),chips,
-    el('div',{class:'stat',html:'<b>3. Wektory</b> — każde z 2 ostatnich słów to 8 liczb (to widzi sieć):'}),vec,
-    el('div',{class:'stat',html:'<b>3b. Skąd te liczby „wiedzą”, co słowo znaczy?</b> Przestrzeń znaczeń w 3D:'}),space,
-    el('div',{class:'stat',html:'<b>4. Prawdopodobieństwa</b> — co dalej? (kliknij słowo, żeby je dopisać)'}),bars,
-    el('div',{class:'stat',html:'<b>Droga tekstu przez prawdziwy LLM</b> (pogrubione ma nasz mini-model):'}),pipe);
-  const ctl=setupPanel(panel,{
-    title:'6. Jak działa LLM — to samo, tylko przewiduje następne słowo',
-    intro:'<p>Duży model językowy to <b>sieć neuronowa</b> jak w krokach 3–5. Zamiast punktu (x₁, x₂) dostaje <b>słowa zamienione na liczby</b>, a zamiast „tak/nie” zwraca <b>prawdopodobieństwo każdego możliwego następnego słowa</b>. Wybiera jedno, dopisuje i powtarza.</p><p>Ten mini-model uczy się w Twojej przeglądarce na ~400 słowach tekstu o innowacjach. Najpierw <b>nieuczony</b> (losowe podpowiedzi), potem naciśnij <b>Trenuj</b>.</p><p>W sekcji <b>3b</b> zobaczysz w 3D, jak słowa dostają „adresy” w przestrzeni, czyli czym jest <b>wektor (embedding)</b> słowa.</p>',
-    ask:'Skąd model „wie”, co dalej? Czy to samo, co „rozumie”? Co zmienia temperatura?',
-    bridge:'LLM to maszyna przewidująca kolejne słowo na bazie danych treningowych. Stąd siła (płynność, wiedza) i ryzyka (halucynacje, uprzedzenia danych) — i potrzeba nadzoru człowieka.',
-    extra:'Prawdziwe modele mają też mechanizm <b>uwagi (attention)</b>, którego tu nie ma. Zobacz go na żywo: <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a>, <a href="https://animatedllm.github.io" target="_blank" rel="noopener">AnimatedLLM</a>, <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>.'
-  });
+  const space=el('div',{class:'col'}),chips=el('div',{class:'chips'}),vec=el('div'),bars=el('div',{class:'bars'}),lossCv=canvas('cv-loss','Krzywa błędu modelu'),info=el('div',{class:'stat'}),genBox=el('div',{class:'genbox'});
+  const pipe=el('div',{class:'pipe',html:'<span class="b have">tekst</span><span class="a">→</span><span class="b have">tokeny</span><span class="a">→</span><span class="b have">wektory</span><span class="a">→</span><span class="b">uwaga (krok 7)</span><span class="a">→</span><span class="b have">sieć neuronowa</span><span class="a">→</span><span class="b have">prawdopodobieństwa</span><span class="a">→</span><span class="b have">następne słowo ↺</span>'});
+  const sec=(n,t,d)=>el('div',{class:'sec',html:'<b>'+n+'. '+t+'</b> <span>'+d+'</span>'});
   const trainBtn=btn('▶ Trenuj mini-model',()=>{training?stopTrain():startTrain();},'primary');
-  ctl.append(sliderRow('Temperatura',0.2,2,0.05,T,v=>nf(v,2),v=>{T=v;render();}).row,
-    el('div',{class:'stat',text:'Niska: zawsze najbardziej prawdopodobne słowo (nudno). Wysoka: więcej losowości (kreatywnie, ale i bez sensu).'}),
+  const tSl=sliderRow('Temperatura',0.2,2,0.05,T,v=>nf(v,2),v=>{T=v;render();});
+  stage.append(
+    sec(1,'Tokeny','komputer nie czyta liter ani zdań. Tekst jest cięty na kawałki (tu: słowa), a każdy kawałek ma numer w słowniku.'),
+    box,stBar,chips,
+    sec(2,'Embeddingi','sam numer niczego nie mówi, więc każdy token dostaje <b>wektor liczb</b>, czyli „adres” w przestrzeni znaczeń. Poniżej widać, jak taki adres powstaje:'),
+    space,
+    el('div',{class:'stat',html:'<b>Co widzi sieć w naszym mini-modelu:</b> każde z 2 ostatnich słów to 8 liczb (czerwień ujemne, niebieski dodatnie). Zanim model się nauczy, są losowe; trening ustawia je tak, żeby pomagały przewidywać następne słowo.'}),vec,
+    sec(3,'Sieć liczy prawdopodobieństwa','wektory 2 ostatnich słów wchodzą do sieci jak w krokach 3–5. Wyjściem jest <b>prawdopodobieństwo każdego słowa</b> ze słownika. Kliknij słowo, żeby je dopisać.'),
+    bars,tSl.row,
+    el('div',{class:'stat',text:'Niska temperatura: zawsze najbardziej prawdopodobne słowo (nudno). Wysoka: więcej losowości (kreatywnie, ale i bez sensu).'}),
+    sec(4,'Trening','model dostaje początek zdania z korpusu, zgaduje następne słowo i poprawia swoje liczby (jak w regresji, tylko parametrów jest tysiące). Przed treningiem odpowiedzi są losowe.'),
     el('div',{class:'btns'},trainBtn,btn('Reset modelu',()=>{stopTrain();LMS.reset=(LMS.reset||0)+1;LMS.model=new LM(V.itos.length,8,32,11+LMS.reset);LMS.hist=[];render();},'')),
     lossCv,info,
-    el('div',{class:'btns'},btn('Losuj następne słowo',()=>{stopGen();addToken(pick());}),btn('Generuj 15 słów',()=>{startGen(15);}),btn('Wyczyść tekst',()=>{stopGen();setText('');})),
-    el('table',{class:'cmp',html:'<tr><th></th><th>Ten mini-model</th><th>Duży LLM (rząd wielkości)</th></tr><tr><td>Parametry</td><td class="mono" id="lmParams"></td><td>miliardy–biliony</td></tr><tr><td>Słownik</td><td class="mono">'+V.itos.length+' słów</td><td>kilkadziesiąt–kilkaset tysięcy tokenów</td></tr><tr><td>Kontekst</td><td>2 ostatnie słowa</td><td>tysiące–miliony tokenów</td></tr><tr><td>Dane</td><td>~'+tokenize(CORPUS.join(' ')).length+' słów</td><td>biliony tokenów</td></tr>'}));
+    sec(5,'Generowanie','dopisz słowo, potem następne i następne. Tak powstaje cały tekst: za każdym razem to samo „co dalej?” w pętli.'),
+    genBox,el('div',{class:'btns'},btn('Losuj następne słowo',()=>{stopGen();addToken(pick());}),btn('Generuj 15 słów',()=>{startGen(15);}),btn('Wyczyść tekst',()=>{stopGen();setText('');})),
+    sec(6,'Skala i ograniczenie','nasz mini-model widzi tylko <b>2 ostatnie słowa</b>. Prawdziwe LLM widzą tysiące słów naraz, a robi to mechanizm <b>uwagi</b>, który pokazuje następny krok.'),
+    el('table',{class:'cmp',html:'<tr><th></th><th>Ten mini-model</th><th>Duży LLM (rząd wielkości)</th></tr><tr><td>Parametry</td><td class="mono" id="lmParams"></td><td>miliardy–biliony</td></tr><tr><td>Słownik</td><td class="mono">'+V.itos.length+' słów</td><td>kilkadziesiąt–kilkaset tysięcy tokenów</td></tr><tr><td>Kontekst</td><td>2 ostatnie słowa</td><td>tysiące–miliony tokenów</td></tr><tr><td>Dane</td><td>~'+tokenize(CORPUS.join(' ')).length+' słów</td><td>biliony tokenów</td></tr>'}),
+    el('div',{class:'stat',html:'<b>Droga tekstu przez prawdziwy LLM</b> (pogrubione ma nasz mini-model):'}),pipe,
+    el('div',{class:'btns'},btn('Dalej: Transformer i uwaga →',()=>show(6),'primary')));
+  const ctl=setupPanel(panel,{
+    title:'6. Jak działa LLM — przewiduje następne słowo',
+    intro:'<p>Duży model językowy to <b>sieć neuronowa</b> jak w krokach 3–5. Zamiast punktu (x₁, x₂) dostaje <b>słowa zamienione na liczby</b>, a zamiast „tak/nie” zwraca <b>prawdopodobieństwo każdego możliwego następnego słowa</b>. Wybiera jedno, dopisuje i powtarza.</p><p><b>Trasa po ekranie, od góry:</b></p><ol class="route"><li><b>Tokeny:</b> tekst → numery słów.</li><li><b>Embeddingi:</b> numer → wektor, czyli adres w przestrzeni znaczeń (3D).</li><li><b>Przewidywanie:</b> sieć liczy prawdopodobieństwa.</li><li><b>Trening:</b> model uczy się na tekście.</li><li><b>Generowanie:</b> dopisujemy słowo po słowie.</li><li><b>Skala:</b> czego brakuje, żeby to był GPT.</li></ol><p>Zacznij od kliknięcia podpowiedzi w sekcji 1, a potem naciśnij <b>Trenuj</b> w sekcji 4.</p>',
+    ask:'Skąd model „wie”, co dalej? Czy to samo, co „rozumie”? Co zmienia temperatura?',
+    bridge:'LLM to maszyna przewidująca kolejne słowo na bazie danych treningowych. Stąd siła (płynność, wiedza) i ryzyka (halucynacje, uprzedzenia danych) — i potrzeba nadzoru człowieka.',
+    extra:'Ten mini-model uczy się w Twojej przeglądarce na ~400 słowach tekstu o innowacjach. Jak to wygląda w prawdziwych modelach: <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a>, <a href="https://animatedllm.github.io" target="_blank" rel="noopener">AnimatedLLM</a>, <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>.'
+  });
   function words(){return tokenize(box.value);}
   function ctx(){const w=words(),dot=V.stoi.get('.'),id=t=>V.stoi.has(t)?V.stoi.get(t):0;const n=w.length;return[n>=2?id(w[n-2]):dot,n>=1?id(w[n-1]):dot];}
   function pick(){const c=ctx(),p=LMS.model.probs(c[0],c[1],T);return V.itos[sampleFrom(p,LMS.rand)];}
@@ -914,6 +1016,7 @@ function mountLLM(stage,panel){
     const C=colors(),ws=words(),m=LMS.model;
     chips.innerHTML='';ws.slice(-40).forEach(w=>{const id=V.stoi.has(w)?V.stoi.get(w):0;chips.append(el('span',{class:'chip'+(id?'':' unk')},w,el('small',{text:id?('#'+id):'nieznane'})));});
     if(!ws.length)chips.append(el('span',{class:'stat',text:'(pusto — wpisz coś albo kliknij podpowiedź)'}));
+    genBox.textContent=box.value||'(pusto — wróć do sekcji 1 i wybierz początek tekstu)';
     const c=ctx();vec.innerHTML='';
     c.forEach(id=>{const e=m.embed(id),row=el('div',{class:'vec'},el('span',{class:'l',text:'„'+V.itos[id]+'”'}));
       e.forEach(v=>{const t=Math.max(-1,Math.min(1,v/1.2)),col=t>=0?mix(hex(C.panel),hex(C.c1),t):mix(hex(C.panel),hex(C.c0),-t);row.append(el('i',{title:nf(v,2),style:'background:rgb('+col.map(Math.round)+')'}));});vec.append(row);});
@@ -928,6 +1031,121 @@ function mountLLM(stage,panel){
   render();
   const emb=mountEmbed3D(space);
   return{redraw(){render();emb.redraw();},destroy(){stopTrain();stopGen();emb.destroy();}};
+}
+
+/* ====== KROK 7: transformer (mini-GPT) ====== */
+const TFL=24;
+function tfInit(){
+  lmInit();if(LMS.tf)return;
+  LMS.tfSeqs=buildSeqs(CORPUS,LMS.vocab);LMS.tf=new TF(LMS.vocab.itos.length,16,2,32,TFL,5);LMS.tfHist=[];LMS.tfR=rng(77);
+}
+function mountTransformer(stage,panel){
+  tfInit();const V=LMS.vocab;let T=1,head=0,sel=-1,training=false,raf=0,gen=null,cache=null,ctxW=[];
+  const box=el('textarea',{rows:2,'aria-label':'Początek tekstu',placeholder:'Wpisz początek zdania albo kliknij podpowiedź…'});box.value=LMS.text||'zespół, który eksperymentuje, tworzy lepsze';
+  const starters=['zespół, który eksperymentuje, tworzy lepsze','sztuczna inteligencja zmienia sposób pracy w','dane, zaufanie i eksperymenty tworzą','dobry zespół uczy się'];
+  const stBar=el('div',{class:'btns'},...starters.map(s=>btn(s,()=>{setText(s);},'')));
+  const chips=el('div',{class:'chips'}),sumBox=el('div'),arcCv=canvas('cv-arc','Łuki uwagi wybranego tokenu'),matCv=canvas('cv-mat','Mapa uwagi: kto na kogo patrzy'),attInfo=el('div',{class:'readout mono',style:'font-size:.85rem;line-height:1.6'}),bars=el('div',{class:'bars'}),lossCv=canvas('cv-loss','Krzywa błędu transformera'),info=el('div',{class:'stat'}),genBox=el('div',{class:'genbox'});
+  arcCv.style.aspectRatio='16/6';matCv.style.aspectRatio='1/1';matCv.style.maxWidth='460px';
+  const sec=(n,t,d)=>el('div',{class:'sec',html:'<b>'+n+'. '+t+'</b> <span>'+d+'</span>'});
+  const trainBtn=btn('▶ Trenuj transformer',()=>{training?stopTrain():startTrain();},'primary');
+  const hBtns=[0,1].map(h=>{const b=btn('Głowica '+(h+1),()=>{head=h;render();},'');return b;});
+  const tSl=sliderRow('Temperatura',0.2,2,0.05,T,v=>nf(v,2),v=>{T=v;render();});
+  stage.append(
+    sec(1,'Wejście','tekst → tokeny. Model czyta <b>bieżące zdanie</b> od znacznika startu. Kliknij token, żeby zobaczyć, co się z nim dzieje.'),
+    box,stBar,chips,
+    sec(2,'Słowo + pozycja','embedding mówi <i>jakie</i> to słowo. Uwaga sama nie zna kolejności, więc do wektora słowa <b>dodajemy wektor pozycji</b> (1., 2., 3. miejsce w zdaniu).'),
+    sumBox,
+    sec(3,'Uwaga (attention)','każdy token pyta: „na które z <b>poprzednich</b> słów mam patrzeć?”. Odpowiedź to wagi (suma 100%). Nowa wartość tokenu to <b>mieszanka</b> informacji z tych słów. Każda <b>głowica</b> uczy się innego sposobu patrzenia.'),
+    el('div',{class:'btns'},...hBtns),
+    arcCv,matCv,attInfo,
+    el('div',{class:'stat',html:'<b>Jak czytać mapę:</b> wiersz = token, który patrzy; kolumna = token, na który patrzy. Ciemniejsze pole = większa waga. Pola nad przekątną są zablokowane (maska przyczynowa): model nie może zerkać w przyszłość. Przed treningiem uwaga jest rozmyta, po treningu głowice się wyspecjalizują.'}),
+    sec(4,'Warstwa sieci i wynik','po uwadze każdy token przechodzi przez małą sieć neuronową (jak w krokach 3–5), a wynik ostatniego tokenu zamieniany jest na <b>prawdopodobieństwa wszystkich słów</b>. Kliknij słowo, żeby je dopisać.'),
+    bars,tSl.row,
+    sec(5,'Trening i generowanie','ten sam pomysł co w kroku 6, ale model widzi całe zdanie, nie 2 słowa. Trening: zgadywanie następnego słowa na każdej pozycji.'),
+    el('div',{class:'btns'},trainBtn,btn('Reset modelu',()=>{stopTrain();LMS.tf=null;tfInit();render();},'')),
+    lossCv,info,genBox,
+    el('div',{class:'btns'},btn('Losuj następne słowo',()=>{stopGen();addToken(pick());}),btn('Generuj do końca zdania',()=>{startGen(14);}),btn('Wyczyść tekst',()=>{stopGen();setText('');})),
+    sec(6,'Porównanie z krokiem 6 i z prawdziwym GPT',''),
+    el('table',{class:'cmp',html:'<tr><th></th><th>Krok 6</th><th>Ten transformer</th><th>Prawdziwy GPT</th></tr><tr><td>Co widzi</td><td>2 ostatnie słowa</td><td>całe zdanie (do '+TFL+' tokenów)</td><td>tysiące–miliony tokenów</td></tr><tr><td>Uwaga</td><td>brak</td><td>1 blok, 2 głowice</td><td>kilkadziesiąt bloków, wiele głowic w każdym</td></tr><tr><td>Parametry</td><td class="mono" id="p6"></td><td class="mono" id="p7"></td><td>miliardy–biliony</td></tr><tr><td>Błąd na korpusie</td><td class="mono" id="l6"></td><td class="mono" id="l7"></td><td>—</td></tr><tr><td>Pominięte tu</td><td>—</td><td>normalizacja warstw, wiele warstw, tokeny z podsłów, dane z internetu</td><td>wszystko to jest</td></tr>'}),
+    el('div',{class:'btns'},btn('← Wróć do kroku 6',()=>show(5),'')));
+  setupPanel(panel,{
+    title:'7. Transformer — jak działa proste GPT',
+    intro:'<p><b>GPT</b> to skrót od Generative Pre-trained <b>Transformer</b>. Poniżej jest prawdziwy, ale maleńki transformer (ok. 7 tys. parametrów), który uczy się w Twojej przeglądarce na tym samym tekście co model z kroku 6.</p><p><b>Cztery składniki, w kolejności:</b></p><ol class="route"><li><b>Wejście:</b> tokeny zamienione na wektory słów.</li><li><b>Pozycja:</b> do każdego wektora dodajemy informację o miejscu w zdaniu.</li><li><b>Uwaga:</b> każde słowo zbiera informacje z poprzednich słów, ważąc je.</li><li><b>Sieć + wynik:</b> mała sieć neuronowa i prawdopodobieństwa następnego słowa.</li></ol><p>Prawdziwy GPT powtarza krok 3–4 dziesiątki razy (kolejne <b>warstwy</b>), z wieloma głowicami w każdej. Nie ma w nim niczego bardziej magicznego.</p><p>Naciśnij <b>Trenuj transformer</b> i patrz, jak mapa uwagi z rozmytej robi się ostra.</p>',
+    ask:'Co zmieniło się po treningu na mapie uwagi? Dlaczego to ważne, że model widzi cały kontekst, a nie 2 słowa?',
+    bridge:'Uwaga pozwala modelowi pracować na całym dokumencie albo rozmowie. Stąd okno kontekstu i jego koszt: im więcej tokenów, tym więcej obliczeń i pieniędzy. Stąd też ryzyko: model „patrzy” na wszystko, co mu wkleisz, także na dane wrażliwe i polecenia ukryte w dokumentach.',
+    extra:'Zobacz to samo w dużej skali: <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a> (GPT-2 w przeglądarce), <a href="https://animatedllm.github.io" target="_blank" rel="noopener">AnimatedLLM</a>, <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>.'
+  });
+  function setText(s){box.value=s;LMS.text=s;sel=-1;render();}
+  function context(){
+    const w=tokenize(box.value),dot=V.stoi.get('.'),k=w.lastIndexOf('.'),tail=k>=0?w.slice(k+1):w;
+    const ids=[dot,...tail.map(t=>V.stoi.has(t)?V.stoi.get(t):0)],words=['⟨start⟩',...tail];
+    return{ids:ids.slice(-TFL),words:words.slice(-TFL)};
+  }
+  function pick(){const c=context(),p=LMS.tf.next(c.ids,T);return V.itos[sampleFrom(p,LMS.tfR)];}
+  function addToken(w){if(w==='<?>')w='.';const s=box.value,sp=(/^[.,?!]$/.test(w)||s===''||/\s$/.test(s))?'':' ';setText(s+sp+w);}
+  function startGen(n){stopGen();let k=0;gen=setInterval(()=>{const w=pick();addToken(w);if(++k>=n||w==='.')stopGen();},230);}
+  function stopGen(){if(gen){clearInterval(gen);gen=null;}}
+  function startTrain(){training=true;trainBtn.textContent='⏸ Zatrzymaj trening';raf=requestAnimationFrame(trainLoop);}
+  function stopTrain(){training=false;trainBtn.textContent='▶ Trenuj transformer';cancelAnimationFrame(raf);}
+  function trainLoop(){
+    if(!training)return;const t0=performance.now(),m=LMS.tf;let l=0,k=0;
+    while(performance.now()-t0<14&&k<8){const b=[];for(let i=0;i<8;i++)b.push(LMS.tfSeqs[(Math.random()*LMS.tfSeqs.length)|0]);l+=m.trainBatch(b,0.01);k++;}
+    if(k)LMS.tfHist.push(l/k);if(LMS.tfHist.length>1500)LMS.tfHist=LMS.tfHist.filter((_,i)=>i%2===0);
+    render();if(m.steps>=1500){stopTrain();return;}raf=requestAnimationFrame(trainLoop);
+  }
+  const cellRow=(label,vals,C,scale)=>{const row=el('div',{class:'vec'},el('span',{class:'l',text:label}));vals.forEach(v=>{const t=Math.max(-1,Math.min(1,v/scale)),col=t>=0?mix(hex(C.panel),hex(C.c1),t):mix(hex(C.panel),hex(C.c0),-t);row.append(el('i',{title:nf(v,2),style:'background:rgb('+col.map(Math.round)+');width:20px'}));});return row;};
+  const short=w=>w.length>9?w.slice(0,8)+'…':w;
+  function render(){
+    const C=colors(),m=LMS.tf,c=context();ctxW=c.words;const n=c.ids.length;
+    if(sel<0||sel>=n)sel=n-1;
+    cache=m.fwd(c.ids);
+    chips.innerHTML='';c.words.forEach((w,i)=>{const unk=i>0&&c.ids[i]===0;chips.append(el('button',{type:'button',class:'chip'+(unk?' unk':'')+(i===sel?' on':''),onclick:()=>{sel=i;render();}},w,el('small',{text:'poz. '+i})));});
+    // słowo + pozycja
+    sumBox.innerHTML='';const d=m.d,E=m.E.subarray(c.ids[sel]*d,(c.ids[sel]+1)*d),Pp=m.Pe.subarray(sel*d,(sel+1)*d);
+    sumBox.append(el('div',{class:'stat',html:'Token <b>„'+c.words[sel]+'”</b> na pozycji <b>'+sel+'</b>:'}),cellRow('słowo',Array.from(E),C,1),cellRow('+ pozycja',Array.from(Pp),C,1),cellRow('= wejście',Array.from(cache.x0.subarray(sel*d,(sel+1)*d)),C,1.5));
+    drawArcs(C,c.words);drawMat(C,c.words);
+    // opis uwagi
+    attInfo.innerHTML=[0,1].map(h=>{const row=Array.from({length:sel+1},(_,u)=>[u,cache.A[h][sel*n+u]]).sort((a,b)=>b[1]-a[1]).slice(0,3);return '<b>Głowica '+(h+1)+'</b>, „'+c.words[sel]+'” patrzy na: '+row.map(r=>'<b>'+c.words[r[0]]+'</b> '+nf(r[1]*100,0)+'%').join(', ');}).join('<br>');
+    hBtns.forEach((b,h)=>b.classList.toggle('primary',h===head));
+    // prawdopodobieństwa
+    const p=m.probsAt(cache.lg,n-1,T),order=Array.from(p.keys()).sort((a,b)=>p[b]-p[a]).slice(0,8);
+    bars.innerHTML='';order.forEach(k=>{const w=V.itos[k];bars.append(el('button',{class:'bar',type:'button',onclick:()=>{stopGen();addToken(w);}},el('span',{class:'t',text:w==='<?>'?'(nieznane)':w}),el('span',{class:'tr'},el('i',{style:'width:'+(p[k]*100).toFixed(1)+'%'})),el('span',{class:'p',text:nf(p[k]*100,0)+'%'})));});
+    genBox.textContent=box.value||'(pusto — wybierz początek tekstu w sekcji 1)';
+    const{ctx:g,w,h}=fit(lossCv);if(w>10){g.fillStyle=C.muted;g.font='12px Archivo,system-ui,sans-serif';g.textAlign='left';g.fillText('błąd transformera w czasie treningu',6,14);
+      const H=LMS.tfHist;if(H.length>1){const mx=Math.max(...H.slice(0,5),1),nn=H.length;g.strokeStyle=C.accent;g.lineWidth=2;g.beginPath();H.forEach((v,i)=>{const x=6+(w-12)*i/(nn-1),y=h-6-(h-26)*Math.min(1,v/mx);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();}}
+    info.innerHTML='Kroków treningu: <b>'+m.steps+'</b> &nbsp; '+(m.steps===0?'<b>model nieuczony</b> — uwaga rozmyta, podpowiedzi losowe':(LMS.tfHist.length?'błąd: <b>'+nf(LMS.tfHist[LMS.tfHist.length-1],2)+'</b>':''));
+    const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+    s('p6',LMS.model.params().toLocaleString('pl-PL'));s('p7',m.params().toLocaleString('pl-PL'));
+    s('l6',LMS.hist.length?nf(LMS.hist[LMS.hist.length-1],2):'nieuczony');s('l7',LMS.tfHist.length?nf(LMS.tfHist[LMS.tfHist.length-1],2):'nieuczony');
+  }
+  function drawArcs(C,words){
+    const{ctx,w,h}=fit(arcCv);if(w<10)return;const n=words.length,A=cache.A[head],pad=30,xs=i=>n===1?w/2:pad+(w-2*pad)*i/(n-1),by=h-34,step=(w-2*pad)/Math.max(1,n-1);
+    ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='center';
+    for(let u=0;u<=sel;u++){const wt=A[sel*n+u];if(u===sel||wt<0.01)continue;
+      ctx.strokeStyle=C.accent;ctx.globalAlpha=Math.min(1,0.25+wt*1.2);ctx.lineWidth=1+wt*12;
+      const x0=xs(sel),x1=xs(u),hh=Math.min((by-20)/2,10+Math.abs(x0-x1)*0.3);ctx.beginPath();ctx.moveTo(x0,by);ctx.quadraticCurveTo((x0+x1)/2,by-2*hh,x1,by);ctx.stroke();
+      if(wt>0.15){ctx.globalAlpha=1;ctx.fillStyle=C.accent;ctx.fillText(nf(wt*100,0)+'%',(x0+x1)/2,by-hh-3);}}
+    ctx.globalAlpha=1;
+    for(let i=0;i<n;i++){const x=xs(i),y=by;ctx.beginPath();ctx.arc(x,y,i===sel?8:5,0,7);ctx.fillStyle=i===sel?C.accent:C.stage;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle=C.ink;ctx.stroke();
+      const self=A[sel*n+sel];if(i===sel&&self>0.02){ctx.strokeStyle=C.accent;ctx.lineWidth=1+self*6;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.stroke();}
+      ctx.fillStyle=i===sel?C.ink:C.muted;ctx.font=(i===sel?'700 ':'')+'12px Archivo,system-ui,sans-serif';const lab=step<64?short(words[i]).slice(0,7):short(words[i]);ctx.fillText(lab,x,y+22+((step<60&&i%2)?13:0));}
+  }
+  function drawMat(C,words){
+    const{ctx,w,h}=fit(matCv);if(w<10)return;const n=words.length,A=cache.A[head],lw=Math.min(90,w*0.24),th=Math.min(80,h*0.2),cs=Math.min((w-lw-4)/n,(h-th-4)/n);
+    ctx.font='11px Archivo,system-ui,sans-serif';
+    for(let t=0;t<n;t++){ctx.textAlign='right';ctx.fillStyle=t===sel?C.accent:C.ink;ctx.font=(t===sel?'700 ':'')+'11px Archivo,system-ui,sans-serif';ctx.fillText(short(words[t]),lw-6,th+t*cs+cs/2+4);
+      for(let u=0;u<n;u++){const x=lw+u*cs,y=th+t*cs;
+        if(u>t){ctx.fillStyle=C.line;ctx.globalAlpha=0.25;ctx.fillRect(x+1,y+1,cs-2,cs-2);ctx.globalAlpha=1;continue;}
+        const a=A[t*n+u],col=mix(hex(C.panel),hex(C.accent),Math.min(1,a*1.15));ctx.fillStyle='rgb('+col.map(Math.round)+')';ctx.fillRect(x+1,y+1,cs-2,cs-2);
+        if(cs>26&&a>0.12){ctx.fillStyle=a>0.5?'#fff':C.ink;ctx.textAlign='center';ctx.font='10px Archivo,system-ui,sans-serif';ctx.fillText(nf(a*100,0),x+cs/2,y+cs/2+3);}}
+      if(t===sel){ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.strokeRect(lw,th+t*cs,cs*n,cs);}}
+    ctx.fillStyle=C.ink;ctx.font='11px Archivo,system-ui,sans-serif';
+    for(let u=0;u<n;u++){ctx.save();ctx.translate(lw+u*cs+cs/2+3,th-6);ctx.rotate(-Math.PI/2);ctx.textAlign='left';ctx.fillText(short(words[u]),0,0);ctx.restore();}
+  }
+  matCv.addEventListener('click',e=>{const r=matCv.getBoundingClientRect(),n=ctxW.length,lw=Math.min(90,r.width*0.24),th=Math.min(80,r.height*0.2),cs=Math.min((r.width-lw-4)/n,(r.height-th-4)/n),y=e.clientY-r.top-th;const t=Math.floor(y/cs);if(t>=0&&t<n){sel=t;render();}});
+  box.addEventListener('input',()=>{LMS.text=box.value;sel=-1;render();});
+  render();
+  return{redraw:render,destroy(){stopTrain();stopGen();}};
 }
 
 
