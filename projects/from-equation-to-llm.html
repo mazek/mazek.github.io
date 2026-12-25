@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Od równania do LLM — interaktywna ścieżka w 6 krokach</title>
+<meta name="description" content="Sześć interaktywnych kroków: równanie liniowe, regresja, neuron, prosta sieć, sieć głęboka, model językowy. Trenuj modele w przeglądarce i zobacz, jak działa AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/home-link.css">
+<style>
+:root{
+  --paper:#FFFFFF;--panel:#FFFFFF;--ink:#10132A;--muted:#4D5270;--line:#AEB4CC;
+  --accent:#952C73;--accent-ink:#FFFFFF;--stage:#FFFFFF;
+  --c0:#2F6FDE;--c1:#E8871E;--pos:#1E8E6E;--neg:#B4452B;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:16px;scroll-padding-top:env(safe-area-inset-top,0px)}
+html.present{font-size:19px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:.95rem;line-height:1.5}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 96px}
+header.top{padding:2px 0 6px}
+h1{margin:0;font-size:1.9rem;line-height:1.1;font-weight:760;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--muted);max-width:70ch}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:thin}
+.steps button{flex:1 0 auto;min-height:44px;padding:6px 14px 6px 8px;border:2px solid var(--ink);background:#fff;border-radius:999px;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap;font-weight:600}
+.steps .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:760}
+.steps button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps button[aria-selected="true"] .n{background:var(--accent);color:#fff}
+.app{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.8fr);gap:16px;align-items:start}
+@media(max-width:920px){.app{grid-template-columns:1fr}}
+.stage,.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.stage{display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:2px 0 6px;font-size:1.3rem;line-height:1.2;font-weight:740}
+.panel p{margin:.4em 0}
+canvas{display:block;width:100%;background:var(--stage);border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
+.cv-plot{aspect-ratio:16/10}.cv-land{aspect-ratio:16/8}.cv-sq{aspect-ratio:1}.cv-loss{aspect-ratio:16/5}.cv-act{aspect-ratio:16/6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.row2{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.readout{font-size:.95rem;background:var(--stage);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.readout b{font-weight:740}
+.mono{font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.lr{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
+.lr output{font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px;margin:0}
+select,textarea{width:100%;padding:8px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--stage)}
+textarea{resize:vertical;min-height:4.4em}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer;font-weight:700}
+.btn:hover{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:disabled:hover{background:#fff;color:var(--ink)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.ask,.bridge,.note{margin:10px 0 0;padding:9px 12px;border-radius:10px;border-left:4px solid var(--accent);background:var(--stage);font-size:.9rem}
+.bridge{border-left-color:var(--pos)}
+.note{border-left-color:var(--muted);color:var(--muted)}
+.ask b,.bridge b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;color:var(--muted)}
+.panel a{color:var(--accent)}
+.units{display:flex;flex-wrap:wrap;gap:8px}
+.unit{width:64px;font-size:.7rem;color:var(--muted);text-align:center}
+.unit canvas{border-radius:6px}
+.stat{font-size:.85rem;color:var(--muted)}
+.stat b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{padding:3px 8px;border-radius:6px;background:var(--stage);border:1px solid var(--line);font-size:.88rem}
+.chip.unk{border-style:dashed;color:var(--muted)}
+.chip small{color:var(--muted);margin-left:4px;font-size:.7rem}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:7.2em 1fr 3.2em;gap:8px;align-items:center;width:100%;min-height:34px;padding:2px 6px;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer;text-align:left}
+.bar:hover{border-color:var(--accent)}
+.bar .t{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--c1);border-radius:7px}
+.bar .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85rem}
+.vec{display:flex;gap:3px;align-items:center;margin:3px 0}
+.vec span.l{width:6.5em;font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vec i{width:26px;height:22px;border-radius:4px;border:1px solid var(--line)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.pipe span.b{padding:6px 10px;border-radius:8px;border:1px dashed var(--line);color:var(--muted)}
+.pipe span.b.have{border:1px solid var(--accent);color:var(--ink);font-weight:650;background:var(--stage)}
+.pipe span.a{color:var(--muted)}
+table.cmp{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:6px}
+table.cmp td,table.cmp th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp th{color:var(--muted);font-weight:650}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:2px solid var(--ink);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.bottom .ctr{color:var(--muted);min-width:6em;text-align:center;font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:.78rem}
+@media(max-width:520px){h1{font-size:1.5rem}.hint{display:none}.wrap{padding-bottom:150px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="home-link" href="/#from-equation-to-llm">← marcinmazurek.com</a>
+  <h1>Od równania do LLM</h1>
+  <p class="sub">Sześć kroków, jeden pomysł: model to funkcja z pokrętłami, a uczenie to kręcenie nimi, aż błąd spadnie. Wszystko działa w Twojej przeglądarce — klikaj, przeciągaj, trenuj.</p>
+</header>
+<nav class="steps" id="steps" role="tablist" aria-label="Kroki"></nav>
+<main class="app">
+  <section class="stage" id="stage" aria-live="polite"></section>
+  <aside class="panel" id="panel"></aside>
+</main>
+</div>
+<div class="bottom">
+  <button class="btn" id="prev">← Poprzedni</button>
+  <span class="ctr" id="ctr"></span>
+  <button class="btn primary" id="next">Następny →</button>
+  <button class="btn" id="pres" aria-pressed="false" title="Większe czcionki do projekcji">Tryb prezentacji</button>
+  <span class="hint">Strzałki ← → zmieniają krok · adres #3 prowadzi prosto do kroku 3</span>
+</div>
+<noscript><p style="padding:16px">Ta strona wymaga JavaScriptu.</p></noscript>
+
+<script>
+/*CORE-START*/
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function randn(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+/* ---------- dane 2D do klasyfikacji ---------- */
+function makeData(kind,n,noise,seed){
+  const r=rng(seed*7919+kind.length*131+13),X=[],Y=[];
+  const clip=v=>Math.max(-1,Math.min(1,v));
+  if(kind==='gauss'){
+    const s=0.16+noise*0.7;
+    for(let i=0;i<n;i++){const y=i%2;X.push([clip((y?0.5:-0.5)+randn(r)*s),clip((y?0.45:-0.4)+randn(r)*s)]);Y.push(y);}
+  }else if(kind==='xor'){
+    for(let i=0;i<n;i++){
+      let a=(r()*2-1)*0.85,b=(r()*2-1)*0.85;a+=a>=0?0.1:-0.1;b+=b>=0?0.1:-0.1;
+      Y.push(a*b>0?1:0);X.push([clip(a+randn(r)*noise*0.25),clip(b+randn(r)*noise*0.25)]);
+    }
+  }else if(kind==='circle'){
+    for(let i=0;i<n;i++){
+      const y=i%2,ang=r()*2*Math.PI,rad=y?r()*0.38:0.62+r()*0.33;
+      X.push([clip(rad*Math.cos(ang)+randn(r)*noise*0.12),clip(rad*Math.sin(ang)+randn(r)*noise*0.12)]);Y.push(y);
+    }
+  }else{ // spiral
+    const half=Math.floor(n/2);
+    for(let k=0;k<2;k++)for(let i=0;i<half;i++){
+      const t=i/half,rr=t*0.92+0.03,th=t*3*Math.PI+k*Math.PI;
+      X.push([clip(rr*Math.sin(th)+randn(r)*noise*0.1),clip(rr*Math.cos(th)+randn(r)*noise*0.1)]);Y.push(k);
+    }
+  }
+  return{X,Y};
+}
+
+/* ---------- sieć (MLP) do klasyfikacji binarnej, Adam ---------- */
+class MLP{
+  constructor(sizes,act,seed){this.sizes=sizes;this.act=act;this.seed=seed;this.init();}
+  init(){
+    const r=rng(this.seed*104729+7),S=this.sizes;this.W=[];this.B=[];
+    for(let l=0;l<S.length-1;l++){
+      const nin=S[l],nout=S[l+1],sc=Math.sqrt(6/(nin+nout)),w=new Float64Array(nin*nout);
+      for(let i=0;i<w.length;i++)w[i]=(r()*2-1)*sc;
+      this.W.push(w);this.B.push(new Float64Array(nout));
+    }
+    this.resetOpt();this.epoch=0;
+  }
+  resetOpt(){this.t=0;this.mW=this.W.map(a=>new Float64Array(a.length));this.vW=this.W.map(a=>new Float64Array(a.length));this.mB=this.B.map(a=>new Float64Array(a.length));this.vB=this.B.map(a=>new Float64Array(a.length));}
+  params(){let n=0;for(let l=0;l<this.W.length;l++)n+=this.W[l].length+this.B[l].length;return n;}
+  f(z,last){if(last)return 1/(1+Math.exp(-z));if(this.act==='tanh')return Math.tanh(z);if(this.act==='relu')return z>0?z:0;return z;}
+  d(a){if(this.act==='tanh')return 1-a*a;if(this.act==='relu')return a>0?1:0;return 1;}
+  forward(x){
+    const S=this.sizes,L=S.length-1,A=[Float64Array.from(x)];
+    for(let l=0;l<L;l++){
+      const nin=S[l],nout=S[l+1],W=this.W[l],B=this.B[l],a=A[l],o=new Float64Array(nout);
+      for(let j=0;j<nout;j++){let z=B[j];for(let i=0;i<nin;i++)z+=W[j*nin+i]*a[i];o[j]=this.f(z,l===L-1);}
+      A.push(o);
+    }
+    return A;
+  }
+  predict(x){const A=this.forward(x);return A[A.length-1][0];}
+  trainEpoch(X,Y,lr){
+    const S=this.sizes,L=S.length-1,n=X.length;
+    const gW=this.W.map(a=>new Float64Array(a.length)),gB=this.B.map(a=>new Float64Array(a.length));
+    let loss=0,ok=0;
+    for(let s=0;s<n;s++){
+      const A=this.forward(X[s]),p=A[L][0],y=Y[s];
+      loss+=-(y*Math.log(p+1e-12)+(1-y)*Math.log(1-p+1e-12));ok+=((p>0.5)===(y===1))?1:0;
+      let delta=Float64Array.of(p-y);
+      for(let l=L-1;l>=0;l--){
+        const nin=S[l],nout=S[l+1],W=this.W[l],a=A[l],nd=l>0?new Float64Array(nin):null;
+        for(let j=0;j<nout;j++){
+          const dj=delta[j];gB[l][j]+=dj;
+          for(let i=0;i<nin;i++){gW[l][j*nin+i]+=dj*a[i];if(nd)nd[i]+=dj*W[j*nin+i];}
+        }
+        if(nd){for(let i=0;i<nin;i++)nd[i]*=this.d(a[i]);delta=nd;}
+      }
+    }
+    this.t++;const b1=0.9,b2=0.999,c1=1-Math.pow(b1,this.t),c2=1-Math.pow(b2,this.t);
+    for(let l=0;l<L;l++){
+      const upd=(P,G,M,V)=>{for(let i=0;i<P.length;i++){const g=G[i]/n;M[i]=b1*M[i]+(1-b1)*g;V[i]=b2*V[i]+(1-b2)*g*g;P[i]-=lr*(M[i]/c1)/(Math.sqrt(V[i]/c2)+1e-8);}};
+      upd(this.W[l],gW[l],this.mW[l],this.vW[l]);upd(this.B[l],gB[l],this.mB[l],this.vB[l]);
+    }
+    this.epoch++;
+    return{loss:loss/n,acc:ok/n};
+  }
+  grid(res){const o=new Float32Array(res*res);for(let j=0;j<res;j++)for(let i=0;i<res;i++)o[j*res+i]=this.predict([-1+2*(i+0.5)/res,1-2*(j+0.5)/res]);return o;}
+  gridUnits(res){
+    const h=this.sizes[1],W=this.W[0],B=this.B[0],out=[];
+    for(let u=0;u<h;u++){
+      const o=new Float32Array(res*res);
+      for(let j=0;j<res;j++)for(let i=0;i<res;i++){
+        const z=B[u]+W[u*2]*(-1+2*(i+0.5)/res)+W[u*2+1]*(1-2*(j+0.5)/res);o[j*res+i]=this.f(z,false);
+      }
+      out.push(o);
+    }
+    return out;
+  }
+}
+
+/* ---------- mini-model językowy ---------- */
+const CORPUS=[
+"kultura innowacji zaczyna się od zaufania w zespole .",
+"kultura innowacji pozwala szybko uczyć się na błędach .",
+"kultura innowacji nagradza eksperymenty , a nie tylko sukcesy .",
+"dobry zespół zadaje pytania i testuje pomysły .",
+"dobry zespół uczy się szybciej niż konkurencja .",
+"sztuczna inteligencja zmienia sposób pracy w firmie .",
+"sztuczna inteligencja uczy się na danych .",
+"sztuczna inteligencja potrzebuje dobrych danych i jasnych zasad .",
+"sztuczna inteligencja przyspiesza eksperymenty w firmie .",
+"model językowy przewiduje następne słowo w zdaniu .",
+"model językowy uczy się na danych z internetu .",
+"model językowy nie rozumie świata tak jak człowiek .",
+"model językowy potrzebuje dobrych danych i dużej mocy obliczeniowej .",
+"sieć neuronowa uczy się na danych .",
+"sieć neuronowa składa proste elementy w złożone zależności .",
+"sieć neuronowa ma miliony parametrów .",
+"neuron liczy sumę ważoną i przekazuje wynik dalej .",
+"uczenie polega na szukaniu wag , które zmniejszają błąd .",
+"firma , która eksperymentuje , uczy się szybciej niż konkurencja .",
+"firma , która ufa zespołom , tworzy lepsze produkty .",
+"firma buduje przewagę na danych i szybkim uczeniu się .",
+"ekosystem innowacji łączy uczelnie , startupy i duże firmy .",
+"ekosystem innowacji potrzebuje zaufania i dobrych danych .",
+"startupy testują pomysły szybciej niż duże firmy .",
+"duże firmy mają dane , klientów i skalę .",
+"współpraca startupu z dużą firmą przyspiesza wdrożenie .",
+"lider innowacji tworzy bezpieczne miejsce do eksperymentów .",
+"lider innowacji zadaje pytania i słucha zespołu .",
+"człowiek ocenia wyniki i odpowiada za decyzje .",
+"człowiek i sztuczna inteligencja uczą się razem .",
+"dobre dane są paliwem dla modeli .",
+"słabe dane dają słabe modele .",
+"model uczy się na danych i popełnia mniej błędów .",
+"eksperyment to tani sposób na naukę .",
+"błąd w eksperymencie to lekcja , a nie porażka .",
+"sztuczna inteligencja zmienia zasady gry w biznesie .",
+"kultura innowacji zmienia zasady gry w biznesie .",
+"model językowy zmienia sposób pracy z wiedzą .",
+"zespół , który eksperymentuje , tworzy lepsze produkty .",
+"dane , zaufanie i eksperymenty tworzą kulturę innowacji ."
+];
+function tokenize(text){return(text.toLowerCase().match(/[\p{L}\p{N}]+|[.,?!]/gu)||[]);}
+function buildVocab(sentences){
+  const cnt=new Map();sentences.forEach(s=>tokenize(s).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
+  const words=[...cnt.keys()].sort((a,b)=>cnt.get(b)-cnt.get(a)||a.localeCompare(b,'pl'));
+  const itos=['<?>',...words];return{itos,stoi:new Map(itos.map((w,i)=>[w,i]))};
+}
+function buildSamples(sentences,vocab){
+  const ids=[],S=[];const dot=vocab.stoi.get('.');
+  sentences.forEach(s=>{const t=tokenize(s).map(w=>vocab.stoi.get(w));S.push([dot,dot,t[0]]);t.forEach(x=>ids.push(x));});
+  for(let i=2;i<ids.length;i++)S.push([ids[i-2],ids[i-1],ids[i]]);
+  return S;
+}
+class LM{
+  constructor(V,d,h,seed){
+    this.V=V;this.d=d;this.h=h;const r=rng(seed);
+    const u=(n,sc)=>{const a=new Float64Array(n);for(let i=0;i<n;i++)a[i]=(r()*2-1)*sc;return a;};
+    this.E=u(V*d,0.5);this.W1=u(h*2*d,Math.sqrt(6/(2*d+h)));this.b1=new Float64Array(h);this.W2=u(V*h,Math.sqrt(6/(h+V)));this.b2=new Float64Array(V);
+    this.P=[this.E,this.W1,this.b1,this.W2,this.b2];this.M=this.P.map(a=>new Float64Array(a.length));this.Vv=this.P.map(a=>new Float64Array(a.length));
+    this.t=0;this.steps=0;
+  }
+  params(){return this.P.reduce((s,a)=>s+a.length,0);}
+  embed(i){return Array.from(this.E.subarray(i*this.d,(i+1)*this.d));}
+  fwd(c0,c1){
+    const d=this.d,h=this.h,V=this.V,x=new Float64Array(2*d);
+    for(let i=0;i<d;i++){x[i]=this.E[c0*d+i];x[d+i]=this.E[c1*d+i];}
+    const a=new Float64Array(h),lg=new Float64Array(V);
+    for(let j=0;j<h;j++){let z=this.b1[j];for(let i=0;i<2*d;i++)z+=this.W1[j*2*d+i]*x[i];a[j]=Math.tanh(z);}
+    for(let k=0;k<V;k++){let z=this.b2[k];for(let j=0;j<h;j++)z+=this.W2[k*h+j]*a[j];lg[k]=z;}
+    return{x,a,lg};
+  }
+  probs(c0,c1,T){
+    const{lg}=this.fwd(c0,c1),V=this.V,p=new Float64Array(V);let m=-Infinity;
+    for(let k=0;k<V;k++)m=Math.max(m,lg[k]/T);
+    let s=0;for(let k=0;k<V;k++){p[k]=Math.exp(lg[k]/T-m);s+=p[k];}
+    for(let k=0;k<V;k++)p[k]/=s;return p;
+  }
+  trainBatch(samples,idx,lr){
+    const d=this.d,h=this.h,V=this.V,G=this.P.map(a=>new Float64Array(a.length));let loss=0;
+    for(const si of idx){
+      const[c0,c1,y]=samples[si],{x,a,lg}=this.fwd(c0,c1);
+      let m=-Infinity;for(let k=0;k<V;k++)m=Math.max(m,lg[k]);
+      const p=new Float64Array(V);let s=0;for(let k=0;k<V;k++){p[k]=Math.exp(lg[k]-m);s+=p[k];}
+      for(let k=0;k<V;k++)p[k]/=s;
+      loss+=-Math.log(p[y]+1e-12);p[y]-=1;
+      const da=new Float64Array(h);
+      for(let k=0;k<V;k++){const g=p[k];G[4][k]+=g;for(let j=0;j<h;j++){G[3][k*h+j]+=g*a[j];da[j]+=g*this.W2[k*h+j];}}
+      const dx=new Float64Array(2*d);
+      for(let j=0;j<h;j++){const dz=da[j]*(1-a[j]*a[j]);G[2][j]+=dz;for(let i=0;i<2*d;i++){G[1][j*2*d+i]+=dz*x[i];dx[i]+=dz*this.W1[j*2*d+i];}}
+      for(let i=0;i<d;i++){G[0][c0*d+i]+=dx[i];G[0][c1*d+i]+=dx[d+i];}
+    }
+    const B=idx.length;this.t++;const b1=0.9,b2=0.999,c1=1-Math.pow(b1,this.t),c2=1-Math.pow(b2,this.t);
+    for(let q=0;q<this.P.length;q++){const P=this.P[q],g=G[q],M=this.M[q],Vv=this.Vv[q];
+      for(let i=0;i<P.length;i++){const gi=g[i]/B;M[i]=b1*M[i]+(1-b1)*gi;Vv[i]=b2*Vv[i]+(1-b2)*gi*gi;P[i]-=lr*(M[i]/c1)/(Math.sqrt(Vv[i]/c2)+1e-8);}}
+    this.steps++;return loss/B;
+  }
+}
+function sampleFrom(p,r){let u=r(),s=0;for(let k=0;k<p.length;k++){s+=p[k];if(u<s)return k;}return p.length-1;}
+function detok(words){let s='';for(const w of words){s+=(/^[.,?!]$/.test(w)||s===''?'':' ')+w;}return s;}
+/*CORE-END*/
+</script>
+
+<script>
+(function(){
+'use strict';
+/* ====== narzędzia UI ====== */
+const $=s=>document.querySelector(s);
+const nf=(x,d=1)=>(Math.abs(x)<1e-9?0:x).toFixed(d).replace('.',',').replace('-','−');
+function el(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in(props||{})){
+    if(k==='class')e.className=props[k];else if(k==='html')e.innerHTML=props[k];else if(k==='text')e.textContent=props[k];
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k]);
+  }
+  kids.flat().forEach(c=>{if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));});
+  return e;
+}
+function canvas(cls,label){return el('canvas',{class:cls,'aria-label':label||'wykres',role:'img'});}
+function fit(c){
+  const r=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(0,Math.round(r.width*dpr)),h=Math.max(0,Math.round(r.height*dpr));
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);
+  return{ctx,w:r.width,h:r.height};
+}
+function colors(){
+  const s=getComputedStyle(document.documentElement),g=k=>s.getPropertyValue(k).trim();
+  return{ink:g('--ink'),muted:g('--muted'),line:g('--line'),accent:g('--accent'),panel:g('--panel'),stage:g('--stage'),c0:g('--c0'),c1:g('--c1'),pos:g('--pos'),neg:g('--neg')};
+}
+function hex(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function sliderRow(label,min,max,step,val,fmt,onInput){
+  const out=el('output'),inp=el('input',{type:'range',min,max,step,value:val,'aria-label':label});
+  const upd=()=>{out.textContent=fmt(+inp.value);};
+  inp.addEventListener('input',()=>{upd();onInput(+inp.value);});upd();
+  return{row:el('div',{},el('div',{class:'lr'},el('span',{text:label}),out),inp),input:inp,set(v){inp.value=v;upd();},get(){return+inp.value;}};
+}
+function btn(text,fn,cls){return el('button',{class:'btn '+(cls||''),type:'button',text,onclick:fn});}
+function selectRow(label,opts,val,fn){
+  const s=el('select',{'aria-label':label},...opts.map(o=>el('option',{value:o[0],text:o[1]})));s.value=val;
+  s.addEventListener('change',()=>fn(s.value));return{row:el('div',{},el('div',{class:'lr',text:label}),s),sel:s};
+}
+function checkRow(label,val,fn){const i=el('input',{type:'checkbox'});i.checked=val;i.addEventListener('change',()=>fn(i.checked));return el('label',{class:'chk'},i,label);}
+function setupPanel(panel,o){
+  panel.innerHTML='';
+  const controls=el('div',{class:'controls'});
+  panel.append(el('h2',{text:o.title}),el('div',{html:o.intro}),controls);
+  if(o.ask)panel.append(el('div',{class:'ask',html:'<b>Pytanie do sali</b>'+o.ask}));
+  if(o.bridge)panel.append(el('div',{class:'bridge',html:'<b>Most do biznesu</b>'+o.bridge}));
+  if(o.extra)panel.append(el('div',{class:'note',html:o.extra}));
+  return controls;
+}
+
+/* ====== wykres: cena mieszkania vs metraż ====== */
+function frame(w,h,xmax,ymax){const m={l:50,r:14,t:12,b:36},pw=w-m.l-m.r,ph=h-m.t-m.b;return{m,pw,ph,xmax,ymax,X:v=>m.l+v/xmax*pw,Y:v=>m.t+ph-v/ymax*ph};}
+function axes(ctx,F,C,xl,yl,xs,ys){
+  ctx.save();ctx.strokeStyle=C.line;ctx.fillStyle=C.muted;ctx.font='12px Archivo,system-ui,sans-serif';ctx.lineWidth=1;
+  ctx.textAlign='center';for(let v=0;v<=F.xmax+1e-9;v+=xs){const x=F.X(v);ctx.beginPath();ctx.moveTo(x,F.m.t);ctx.lineTo(x,F.m.t+F.ph);ctx.stroke();ctx.fillText(v,x,F.m.t+F.ph+15);}
+  ctx.textAlign='right';for(let v=0;v<=F.ymax+1e-9;v+=ys){const y=F.Y(v);ctx.beginPath();ctx.moveTo(F.m.l,y);ctx.lineTo(F.m.l+F.pw,y);ctx.stroke();ctx.fillText(v,F.m.l-6,y+4);}
+  ctx.textAlign='center';ctx.fillText(xl,F.m.l+F.pw/2,F.m.t+F.ph+31);
+  ctx.save();ctx.translate(12,F.m.t+F.ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(yl,0,0);ctx.restore();ctx.restore();
+}
+function houseData(seed,n){
+  const r=rng(seed*31+5),X=[],Y=[];
+  for(let i=0;i<n;i++){const x=0.1+r()*0.85;X.push(x);Y.push(Math.max(0.02,Math.min(0.98,0.75*x+0.04+randn(r)*0.06)));}
+  return{X,Y};
+}
+const TRUE_A=7.5,TRUE_B=40;
+
+/* ====== diagram sieci ====== */
+function drawNetDiagram(ctx,w,h,C,net,o){
+  const S=net.sizes,L=S.length,mx=36,my=26,xs=i=>mx+(w-2*mx)*i/(L-1);
+  const ys=(i,k)=>{const n=S[i],gap=Math.min(48,(h-2*my)/Math.max(n,1));return h/2+(k-(n-1)/2)*gap;};
+  let mw=1;net.W.forEach(a=>a.forEach(v=>{mw=Math.max(mw,Math.abs(v));}));
+  ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='center';
+  for(let l=0;l<L-1;l++){
+    const nin=S[l],nout=S[l+1];
+    for(let j=0;j<nout;j++)for(let i=0;i<nin;i++){
+      const v=net.W[l][j*nin+i],t=Math.min(1,Math.abs(v)/mw);
+      ctx.strokeStyle=v>0?C.pos:C.neg;ctx.globalAlpha=0.3+0.6*t;ctx.lineWidth=0.6+4.5*t;
+      ctx.beginPath();ctx.moveTo(xs(l),ys(l,i));ctx.lineTo(xs(l+1),ys(l+1,j));ctx.stroke();
+      if(o.labels){ctx.globalAlpha=1;ctx.fillStyle=C.ink;const px=xs(l)+(xs(l+1)-xs(l))*0.55,py=ys(l,i)+(ys(l+1,j)-ys(l,i))*0.55;ctx.fillText((i===0?'w₁=':'w₂=')+nf(v,1),px,py-6);}
+    }
+  }
+  ctx.globalAlpha=1;
+  for(let i=0;i<L;i++)for(let k=0;k<S[i];k++){
+    const x=xs(i),y=ys(i,k),r=S[i]>10?7:11;
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=C.stage;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=C.ink;ctx.stroke();
+    ctx.fillStyle=C.ink;
+    if(i===0)ctx.fillText(k===0?'x₁':'x₂',x,y-r-5);
+    if(i===L-1)ctx.fillText(o.outLabel||'p',x,y-r-5);
+    if(o.labels&&i===L-1){ctx.fillStyle=C.muted;ctx.fillText('b='+nf(net.B[0][0],1),x,y+r+14);}
+  }
+  ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.fillText('wejście',4,12);ctx.textAlign='right';ctx.fillText('wynik',w-4,12);
+  if(L>2){ctx.textAlign='center';ctx.fillText('warstwy ukryte',w/2,h-6);}
+}
+
+/* ====== mapa decyzji ====== */
+const hm=document.createElement('canvas');
+function drawHeat(ctx,w,h,C,vals,res,lo,hi,mid){
+  hm.width=res;hm.height=res;const hx=hm.getContext('2d'),img=hx.createImageData(res,res);
+  const c0=hex(C.c0),c1=hex(C.c1),m=mid||hex(C.panel);
+  for(let i=0;i<vals.length;i++){
+    let t=(vals[i]-lo)/(hi-lo);t=Math.max(0,Math.min(1,t));
+    const c=t<0.5?mix(c0,m,t*2):mix(m,c1,(t-0.5)*2);
+    img.data[i*4]=c[0];img.data[i*4+1]=c[1];img.data[i*4+2]=c[2];img.data[i*4+3]=255;
+  }
+  hx.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(hm,0,0,w,h);
+}
+
+/* ====== lifecycle ====== */
+let current=null;
+const STEPS=[
+  {n:'Równanie',mount:mountEquation},
+  {n:'Regresja',mount:mountRegression},
+  {n:'Neuron',mount:mountNeuron},
+  {n:'Prosta sieć',mount:mountSmallNet},
+  {n:'Sieć głęboka',mount:mountDeepNet},
+  {n:'Jak działa LLM',mount:mountLLM}
+];
+let idx=0;
+function show(i){
+  i=Math.max(0,Math.min(STEPS.length-1,i));
+  if(current&&current.destroy)current.destroy();
+  idx=i;const stage=$('#stage'),panel=$('#panel');stage.innerHTML='';panel.innerHTML='';
+  current=STEPS[i].mount(stage,panel)||{};
+  document.querySelectorAll('#steps button').forEach((b,k)=>b.setAttribute('aria-selected',k===i?'true':'false'));
+  $('#ctr').textContent='Krok '+(i+1)+' z '+STEPS.length;
+  $('#prev').disabled=i===0;$('#next').disabled=i===STEPS.length-1;
+  try{if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));}catch(e){/* podgląd w sandboxie: brak zapisu kroku w adresie */}
+  if(current.redraw)requestAnimationFrame(current.redraw);
+}
+function init(){
+  const nav=$('#steps');
+  STEPS.forEach((s,k)=>nav.append(el('button',{type:'button',role:'tab','aria-selected':'false',onclick:()=>show(k)},el('span',{class:'n',text:k+1}),s.n)));
+  $('#prev').onclick=()=>show(idx-1);$('#next').onclick=()=>show(idx+1);
+  $('#pres').onclick=e=>{const on=document.documentElement.classList.toggle('present');e.currentTarget.setAttribute('aria-pressed',on);setTimeout(()=>current&&current.redraw&&current.redraw(),50);};
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('input,textarea,select'))return;
+    if(e.key==='ArrowRight')show(idx+1);else if(e.key==='ArrowLeft')show(idx-1);
+  });
+  window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10);if(n&&n-1!==idx)show(n-1);});
+  let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>current&&current.redraw&&current.redraw(),60);}).observe($('#stage'));
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>current&&current.redraw&&current.redraw());
+  show((parseInt(location.hash.slice(1),10)||1)-1);
+}
+
+/* ====== KROK 1: równanie liniowe ====== */
+function mountEquation(stage,panel){
+  let a=3,b=250,x0=60,showData=false;
+  const data=houseData(1,14),cv=canvas('cv-plot','Wykres: cena mieszkania w zależności od metrażu'),read=el('div',{class:'readout'});
+  stage.append(cv,read);
+  const ctl=setupPanel(panel,{
+    title:'1. Równanie liniowe — model to funkcja z pokrętłami',
+    intro:'<p>Najprostszy model świata: <b>cena ≈ a · metraż + b</b>. Dwie liczby, <b>a</b> i <b>b</b>, to cały model. Kręć pokrętłami i patrz, jak zmienia się prosta i prognoza.</p><p>Włącz „dane z rynku”: która prosta pasuje najlepiej? I skąd to wiesz?</p>',
+    ask:'Które a i b są „dobre”? Kto ma o tym zdecydować: człowiek czy dane?',
+    bridge:'Każdy model to założenia zapisane liczbami. Cała reszta tej ścieżki to odpowiedź na pytanie, jak znaleźć je automatycznie.'
+  });
+  const sa=sliderRow('a — cena za m² (tys. zł)',0,15,0.1,a,v=>nf(v,1),v=>{a=v;draw();});
+  const sb=sliderRow('b — cena bazowa (tys. zł)',-300,600,5,b,v=>nf(v,0),v=>{b=v;draw();});
+  const sx=sliderRow('Metraż do wyceny (m²)',10,100,1,x0,v=>nf(v,0)+' m²',v=>{x0=v;draw();});
+  ctl.append(sa.row,sb.row,sx.row,checkRow('Pokaż dane z rynku (14 mieszkań)',false,v=>{showData=v;draw();}));
+  function draw(){
+    const{ctx,w,h}=fit(cv);if(w<10)return;const C=colors(),F=frame(w,h,100,1000);
+    axes(ctx,F,C,'metraż (m²)','cena (tys. zł)',20,200);
+    ctx.save();ctx.beginPath();ctx.rect(F.m.l,F.m.t,F.pw,F.ph);ctx.clip();
+    if(showData){ctx.fillStyle=C.c0;data.X.forEach((x,i)=>{ctx.beginPath();ctx.arc(F.X(100*x),F.Y(1000*data.Y[i]),5,0,7);ctx.fill();});}
+    ctx.strokeStyle=C.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(F.X(0),F.Y(b));ctx.lineTo(F.X(100),F.Y(a*100+b));ctx.stroke();
+    const y0=a*x0+b;
+    ctx.setLineDash([5,4]);ctx.strokeStyle=C.muted;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(F.X(x0),F.Y(0));ctx.lineTo(F.X(x0),F.Y(y0));ctx.lineTo(F.X(0),F.Y(y0));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C.accent;ctx.beginPath();ctx.arc(F.X(x0),F.Y(y0),7,0,7);ctx.fill();ctx.restore();
+    read.innerHTML='Dla <b>'+nf(x0,0)+' m²</b> model przewiduje <b class="mono">'+nf(y0,0)+' tys. zł</b> &nbsp;<span class="stat">( '+nf(a,1)+' · '+nf(x0,0)+' '+(b<0?'−':'+')+' '+nf(Math.abs(b),0)+' )</span>';
+  }
+  return{redraw:draw};
+}
+
+/* ====== KROK 2: regresja liniowa ====== */
+function mountRegression(stage,panel){
+  let pts=houseData(1,14),seed=1,w=0.3,c=0.25,lr=0.15,running=false,raf=0,trace=[[0.3,0.25]],showSq=true,msg='';
+  const cv=canvas('cv-plot','Wykres: dane i prosta regresji'),land=canvas('cv-land','Krajobraz błędu: parametry a i b'),read=el('div',{class:'readout'});
+  stage.append(cv,read,el('div',{class:'stat',html:'<b>Mapa błędu</b> — każdy punkt to para (a, b); ciemniej = większy błąd. Kliknij, żeby ustawić parametry. Gwiazdka = najlepsza prosta.'}),land);
+  const W_R=[-0.4,1.6],C_R=[-0.4,0.9];
+  let F=null,LF=null,heat=null;
+  const mse=(ww,cc)=>{let s=0;for(let i=0;i<pts.X.length;i++){const e=ww*pts.X[i]+cc-pts.Y[i];s+=e*e;}return s/pts.X.length;};
+  function optimum(){const n=pts.X.length;if(n<2)return null;const mx=pts.X.reduce((s,v)=>s+v,0)/n,my=pts.Y.reduce((s,v)=>s+v,0)/n;let cv_=0,vx=0;for(let i=0;i<n;i++){cv_+=(pts.X[i]-mx)*(pts.Y[i]-my);vx+=(pts.X[i]-mx)**2;}if(vx<1e-9)return null;const ww=cv_/vx;return[ww,my-ww*mx];}
+  function buildHeat(){
+    const R=90,Q=60,vals=new Float64Array(R*Q);let lo=Infinity,hi=-Infinity;
+    for(let j=0;j<Q;j++)for(let i=0;i<R;i++){const ww=W_R[0]+(W_R[1]-W_R[0])*(i+0.5)/R,cc=C_R[1]-(C_R[1]-C_R[0])*(j+0.5)/Q,v=Math.log(mse(ww,cc)+1e-4);vals[j*R+i]=v;lo=Math.min(lo,v);hi=Math.max(hi,v);}
+    heat={vals,R,Q,lo,hi};
+  }
+  const ctl=setupPanel(panel,{
+    title:'2. Regresja liniowa — uczenie to szukanie pokręteł o najmniejszym błędzie',
+    intro:'<p>Mamy dane: prawdziwe ceny mieszkań. Błąd to odległość punktu od prostej (<b>kwadraty</b> na wykresie). Uczenie = <b>zmniejszanie sumy kwadratów</b> przez drobne poprawki a i b — to <b>spadek gradientowy</b>: kulka sama toczy się po mapie błędu w dół.</p><p>Kliknij wykres, by <b>dodać mieszkanie</b>.</p>',
+    ask:'Co się stanie, gdy dodam jedno mieszkanie-anomalię? A gdy krok uczenia ustawię na maksimum?',
+    bridge:'Dane są paliwem. Jakość i uprzedzenia danych przechodzą wprost do modelu: jedna anomalia potrafi przesunąć całą prostą.'
+  });
+  const sa=sliderRow('a — cena za m² (tys. zł)',0,15,0.1,10*w,v=>nf(v,1),v=>{w=v/10;trace=[[w,c]];msg='';draw();});
+  const sb=sliderRow('b — cena bazowa (tys. zł)',-300,600,5,1000*c,v=>nf(v,0),v=>{c=v/1000;trace=[[w,c]];msg='';draw();});
+  const sl=sliderRow('Krok uczenia',0.01,1,0.01,lr,v=>nf(v,2),v=>{lr=v;});
+  const runBtn=btn('▶ Ucz się',()=>{running?stop():start();},'primary');
+  ctl.append(sa.row,sb.row,sl.row,checkRow('Pokaż błędy jako kwadraty',true,v=>{showSq=v;draw();}),
+    el('div',{class:'btns'},runBtn,btn('Krok',()=>{if(running)stop();stepGD(1);draw();}),btn('Reset parametrów',()=>{stop();w=0.3;c=0.25;trace=[[w,c]];msg='';sync();draw();})),
+    el('div',{class:'btns'},btn('Dodaj odstający punkt',()=>{pts.X.push(0.75);pts.Y.push(0.08);buildHeat();draw();}),btn('Usuń ostatni',()=>{if(pts.X.length>2){pts.X.pop();pts.Y.pop();buildHeat();draw();}}),btn('Nowe dane',()=>{seed++;pts=houseData(seed,14);buildHeat();draw();})));
+  function sync(){sa.set(Math.max(0,Math.min(15,10*w)));sb.set(Math.max(-300,Math.min(600,1000*c)));}
+  function stepGD(k){
+    for(let s=0;s<k;s++){
+      let gw=0,gc=0;const n=pts.X.length;
+      for(let i=0;i<n;i++){const e=w*pts.X[i]+c-pts.Y[i];gw+=2*e*pts.X[i]/n;gc+=2*e/n;}
+      w-=lr*gw;c-=lr*gc;
+      if(!isFinite(w)||!isFinite(c)||mse(w,c)>1e4){msg='Uczenie się rozbiegło — krok uczenia jest za duży. Zmniejsz go i zrób reset.';stop();return;}
+      trace.push([w,c]);if(trace.length>600)trace.shift();
+    }
+  }
+  function loop(){if(!running)return;stepGD(2);sync();draw();const g=optimum();if(g&&Math.hypot(w-g[0],c-g[1])<2e-4){stop();return;}if(running)raf=requestAnimationFrame(loop);}
+  function start(){running=true;runBtn.textContent='⏸ Zatrzymaj';raf=requestAnimationFrame(loop);}
+  function stop(){running=false;runBtn.textContent='▶ Ucz się';cancelAnimationFrame(raf);}
+  function drawScatter(){
+    const{ctx,w:W,h}=fit(cv);if(W<10)return;const C=colors();F=frame(W,h,100,1000);
+    axes(ctx,F,C,'metraż (m²)','cena (tys. zł)',20,200);
+    ctx.save();ctx.beginPath();ctx.rect(F.m.l,F.m.t,F.pw,F.ph);ctx.clip();
+    const n=pts.X.length;
+    for(let i=0;i<n;i++){
+      const px=F.X(100*pts.X[i]),py=F.Y(1000*pts.Y[i]),pr=F.Y(1000*(w*pts.X[i]+c)),s=Math.abs(pr-py);
+      if(showSq&&isFinite(s)){ctx.fillStyle=C.accent;ctx.globalAlpha=0.14;ctx.fillRect(px,Math.min(py,pr),s,s);ctx.globalAlpha=0.55;ctx.strokeStyle=C.accent;ctx.lineWidth=1;ctx.strokeRect(px,Math.min(py,pr),s,s);ctx.globalAlpha=1;}
+      ctx.setLineDash([3,3]);ctx.strokeStyle=C.muted;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,pr);ctx.stroke();ctx.setLineDash([]);
+    }
+    ctx.strokeStyle=C.accent;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(F.X(0),F.Y(1000*c));ctx.lineTo(F.X(100),F.Y(1000*(w+c)));ctx.stroke();
+    ctx.fillStyle=C.c0;for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(F.X(100*pts.X[i]),F.Y(1000*pts.Y[i]),5.5,0,7);ctx.fill();}
+    ctx.restore();
+  }
+  function drawLand(){
+    const{ctx,w:W,h}=fit(land);if(W<10||!heat)return;const C=colors();LF={W,h,l:44,t:8,r:W-12,b:h-30};
+    const pw=LF.r-LF.l,ph=LF.b-LF.t;
+    const t=document.createElement('canvas');t.width=heat.R;t.height=heat.Q;const tx=t.getContext('2d'),img=tx.createImageData(heat.R,heat.Q);
+    const lo=hex(C.stage),hi=hex(C.accent);
+    for(let i=0;i<heat.vals.length;i++){const u=Math.pow((heat.vals[i]-heat.lo)/(heat.hi-heat.lo),0.8),col=mix(lo,hi,u*0.95);img.data[i*4]=col[0];img.data[i*4+1]=col[1];img.data[i*4+2]=col[2];img.data[i*4+3]=255;}
+    tx.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(t,LF.l,LF.t,pw,ph);
+    ctx.strokeStyle=C.line;ctx.strokeRect(LF.l,LF.t,pw,ph);
+    const mapX=ww=>LF.l+(ww-W_R[0])/(W_R[1]-W_R[0])*pw,mapY=cc=>LF.b-(cc-C_R[0])/(C_R[1]-C_R[0])*ph;
+    ctx.fillStyle=C.muted;ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='center';
+    for(const a_ of[0,5,10,15])ctx.fillText(a_,mapX(a_/10),LF.b+14);ctx.fillText('a (tys. zł / m²)',LF.l+pw/2,h-4);
+    ctx.textAlign='right';for(const b_ of[-300,0,300,600])ctx.fillText(b_,LF.l-5,mapY(b_/1000)+4);
+    ctx.save();ctx.beginPath();ctx.rect(LF.l,LF.t,pw,ph);ctx.clip();
+    ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();trace.forEach((p,i)=>{const x=mapX(p[0]),y=mapY(p[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    const g=optimum();if(g){ctx.fillStyle=C.c1;ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText('★',mapX(g[0]),mapY(g[1])+6);}
+    ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(mapX(w),mapY(c),6,0,7);ctx.fill();ctx.strokeStyle=C.stage;ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  }
+  function draw(){
+    drawScatter();drawLand();
+    const g=optimum(),rm=Math.sqrt(mse(w,c))*1000,rg=g?Math.sqrt(mse(g[0],g[1]))*1000:NaN;
+    read.innerHTML=msg?('<b style="color:var(--neg)">'+msg+'</b>'):('Model: cena = <b>'+nf(10*w,1)+'</b> · m² '+(c<0?'−':'+')+' <b>'+nf(Math.abs(1000*c),0)+'</b> &nbsp;|&nbsp; średni błąd ≈ <b class="mono">'+nf(rm,0)+' tys. zł</b>'+(g?' <span class="stat">(najlepsza możliwa prosta: a = '+nf(10*g[0],1)+', b = '+nf(1000*g[1],0)+', błąd ≈ '+nf(rg,0)+' tys. zł)</span>':''));
+  }
+  cv.addEventListener('pointerdown',e=>{
+    if(!F)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-F.m.l)/F.pw,y=1-(e.clientY-r.top-F.m.t)/F.ph;
+    if(x<0||x>1||y<0||y>1)return;pts.X.push(x);pts.Y.push(y);buildHeat();draw();
+  });
+  land.addEventListener('pointerdown',e=>{
+    if(!LF)return;const r=land.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+    if(px<LF.l||px>LF.r||py<LF.t||py>LF.b)return;
+    stop();w=W_R[0]+(px-LF.l)/(LF.r-LF.l)*(W_R[1]-W_R[0]);c=C_R[0]+(LF.b-py)/(LF.b-LF.t)*(C_R[1]-C_R[0]);trace=[[w,c]];msg='';sync();draw();
+  });
+  buildHeat();
+  return{redraw:draw,destroy:stop};
+}
+
+/* ====== wspólny silnik kroków 3–5 ====== */
+const DS_LABEL={gauss:'2 grupy (da się rozdzielić linią)',xor:'XOR (rogi naprzemiennie)',circle:'Koło w pierścieniu',spiral:'Spirala'};
+function mountNet(stage,panel,cfg){
+  const S={data:cfg.data,noise:0.1,dseed:1,hidden:cfg.hidden||1,depth:cfg.depth||3,width:cfg.width||6,act:'tanh',lr:cfg.lr||0.05,seed:3,running:false,probe:[0.35,-0.25],hist:[]};
+  let D,net,raf=0,stats={loss:NaN,acc:NaN};
+  const sizes=()=>cfg.fixed?cfg.fixed:(cfg.mode==='hidden'?[2,S.hidden,1]:[2,...Array(S.depth).fill(S.width),1]);
+  const newData=()=>{D=makeData(S.data,cfg.n||200,S.noise,S.dseed);};
+  const mapCv=canvas('cv-sq','Mapa decyzji sieci'),lossCv=canvas('cv-loss','Krzywa błędu'),netCv=canvas('cv-sq','Diagram sieci');
+  netCv.style.aspectRatio=cfg.netAR||'1/1';
+  const status=el('div',{class:'stat mono'}),legend=el('div',{class:'legend',html:'<span><i class="dot" style="background:var(--c1)"></i>klasa 1</span><span><i class="dot" style="background:var(--c0)"></i>klasa 0</span><span>tło = co sieć „myśli” w danym punkcie</span>'});
+  const colA=el('div',{class:'col'},mapCv,legend,lossCv,status);
+  const colB=el('div',{class:'col'},netCv);
+  stage.append(el('div',{class:'row2'},colA,colB));
+  const ctl=setupPanel(panel,cfg.panel);
+  let unitsDiv=null,formula=null,actCv=null,paramBox=null,sW=null;
+  if(cfg.units){unitsDiv=el('div',{class:'units'});colB.append(el('div',{class:'stat',html:'<b>Co robi każdy neuron ukryty</b> — to jedna „linia” na mapie:'}),unitsDiv);}
+  if(cfg.formula){formula=el('div',{class:'readout mono'});actCv=canvas('cv-act','Funkcja sigmoid');colB.append(formula,actCv);}
+  if(cfg.params){paramBox=el('div',{class:'readout'});colB.append(paramBox);}
+
+  function newNet(){net=new MLP(sizes(),S.act,S.seed);S.hist=[];stats={loss:NaN,acc:NaN};syncManual();buildUnits();draw();}
+  function buildUnits(){
+    if(!unitsDiv)return;unitsDiv.innerHTML='';
+    for(let k=0;k<net.sizes[1];k++){const c=canvas('cv-sq','neuron '+(k+1));c.style.width='64px';c.style.height='64px';unitsDiv.append(el('div',{class:'unit'},c,'neuron '+(k+1)));}
+  }
+  function stop(){S.running=false;runBtn.textContent='▶ Trenuj';cancelAnimationFrame(raf);}
+  function tick(){
+    if(!S.running)return;
+    for(let k=0;k<(cfg.epf||3);k++)stats=net.trainEpoch(D.X,D.Y,S.lr);
+    S.hist.push(stats.loss);if(S.hist.length>1500)S.hist=S.hist.filter((_,i)=>i%2===0);
+    syncManual();draw();
+    if(net.epoch>=40000){stop();return;}
+    raf=requestAnimationFrame(tick);
+  }
+  const runBtn=btn('▶ Trenuj',()=>{if(S.running)stop();else{S.running=true;runBtn.textContent='⏸ Zatrzymaj';raf=requestAnimationFrame(tick);}},'primary');
+  const dsOpts=cfg.datasets.map(k=>[k,DS_LABEL[k]]);
+  ctl.append(selectRow('Dane',dsOpts,S.data,v=>{S.data=v;newData();S.hist=[];draw();}).row);
+  if(cfg.mode==='hidden')ctl.append(sliderRow('Neurony w warstwie ukrytej',1,8,1,S.hidden,v=>nf(v,0),v=>{stop();S.hidden=v;newNet();}).row);
+  if(cfg.mode==='deep'){
+    ctl.append(sliderRow('Warstwy ukryte',1,6,1,S.depth,v=>nf(v,0),v=>{stop();S.depth=v;newNet();}).row);
+    ctl.append(sliderRow('Neurony w warstwie',2,12,1,S.width,v=>nf(v,0),v=>{stop();S.width=v;newNet();}).row);
+  }
+  if(cfg.act)ctl.append(selectRow('Funkcja aktywacji w warstwach ukrytych',[['tanh','tanh (gładka)'],['relu','ReLU (zagięcie)'],['lin','brak (liniowa)']],S.act,v=>{stop();S.act=v;newNet();}).row);
+  if(cfg.manual){
+    const upd=()=>{net.W[0][0]=m1.get();net.W[0][1]=m2.get();net.B[0][0]=mb.get();net.resetOpt();draw();};
+    const m1=sliderRow('w₁ — waga wejścia x₁',-8,8,0.1,0,v=>nf(v,1),()=>{stop();upd();}),m2=sliderRow('w₂ — waga wejścia x₂',-8,8,0.1,0,v=>nf(v,1),()=>{stop();upd();}),mb=sliderRow('b — bias (próg)',-8,8,0.1,0,v=>nf(v,1),()=>{stop();upd();});
+    sW={m1,m2,mb};ctl.append(m1.row,m2.row,mb.row);
+  }
+  ctl.append(sliderRow('Krok uczenia',0.005,0.3,0.005,S.lr,v=>nf(v,3),v=>{S.lr=v;}).row);
+  ctl.append(sliderRow('Szum w danych',0,0.5,0.01,S.noise,v=>nf(v,2),v=>{S.noise=v;newData();S.hist=[];draw();}).row);
+  ctl.append(el('div',{class:'btns'},runBtn,btn('Krok ×10',()=>{stop();for(let k=0;k<10;k++)stats=net.trainEpoch(D.X,D.Y,S.lr);S.hist.push(stats.loss);syncManual();draw();}),btn('Reset sieci',()=>{stop();S.seed++;newNet();}),btn('Nowe dane',()=>{S.dseed++;newData();S.hist=[];draw();})));
+  function syncManual(){if(!sW||net.sizes.length!==2)return;const cl=(v)=>Math.max(-8,Math.min(8,v));sW.m1.set(cl(net.W[0][0]));sW.m2.set(cl(net.W[0][1]));sW.mb.set(cl(net.B[0][0]));}
+  function draw(){
+    const C=colors();
+    {const{ctx,w,h}=fit(mapCv);if(w>10){
+      drawHeat(ctx,w,h,C,net.grid(48),48,0,1);
+      ctx.strokeStyle=C.line;ctx.strokeRect(0.5,0.5,w-1,h-1);
+      D.X.forEach((p,i)=>{ctx.beginPath();ctx.arc((p[0]+1)/2*w,(1-p[1])/2*h,4.2,0,7);ctx.fillStyle=D.Y[i]?C.c1:C.c0;ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle=C.ink;ctx.stroke();});
+      if(cfg.probe){const px=(S.probe[0]+1)/2*w,py=(1-S.probe[1])/2*h;ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-9,py);ctx.lineTo(px+9,py);ctx.moveTo(px,py-9);ctx.lineTo(px,py+9);ctx.stroke();}
+      ctx.fillStyle=C.ink;ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('x₂ ↑',6,15);ctx.textAlign='right';ctx.fillText('x₁ →',w-6,h-7);
+    }}
+    {const{ctx,w,h}=fit(netCv);if(w>10)drawNetDiagram(ctx,w,h,C,net,{labels:cfg.labels,outLabel:cfg.outLabel});}
+    {const{ctx,w,h}=fit(lossCv);if(w>10){
+      ctx.fillStyle=C.muted;ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('błąd (strata) w czasie uczenia',6,14);
+      const H=S.hist;if(H.length>1){const mx=Math.max(0.75,H[0]),n=H.length;ctx.strokeStyle=C.accent;ctx.lineWidth=2;ctx.beginPath();H.forEach((v,i)=>{const x=6+(w-12)*i/(n-1),y=h-6-(h-26)*Math.min(1,v/mx);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}
+    }}
+    if(unitsDiv){
+      const U=net.gridUnits(20),cs=unitsDiv.querySelectorAll('canvas');
+      U.forEach((v,k)=>{const c=cs[k];if(!c)return;const f=fit(c);let m=1e-6;for(const x of v)m=Math.max(m,Math.abs(x));
+        const vals=Float32Array.from(v,x=>x/m*0.5+0.5);drawHeat(f.ctx,f.w,f.h,C,vals,20,0,1);});
+    }
+    if(formula){
+      const p=S.probe,A=net.forward(p),w1=net.W[0][0],w2=net.W[0][1],b=net.B[0][0],z=w1*p[0]+w2*p[1]+b,out=A[1][0];
+      formula.innerHTML='z = w₁·x₁ + w₂·x₂ + b<br>z = '+nf(w1,1)+'·'+nf(p[0],2)+' + '+nf(w2,1)+'·'+nf(p[1],2)+' + '+nf(b,1)+' = <b>'+nf(z,2)+'</b><br>p = σ(z) = <b>'+nf(out,2)+'</b> → '+(out>0.5?'<span style="color:var(--c1)"><b>klasa 1</b></span>':'<span style="color:var(--c0)"><b>klasa 0</b></span>')+'<br><span class="stat">Kliknij mapę, by zmienić punkt (x₁, x₂).</span>';
+      const{ctx,w,h}=fit(actCv);if(w>10){
+        const mx=(x)=>w*0.06+(x+6)/12*w*0.88,my=(y)=>h-14-y*(h-28);
+        ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(mx(0),4);ctx.lineTo(mx(0),h-14);ctx.stroke();ctx.beginPath();ctx.moveTo(w*0.06,my(0.5));ctx.lineTo(w*0.94,my(0.5));ctx.stroke();
+        ctx.strokeStyle=C.accent;ctx.lineWidth=2.5;ctx.beginPath();for(let x=-6;x<=6;x+=0.1){const y=1/(1+Math.exp(-x));x===-6?ctx.moveTo(mx(x),my(y)):ctx.lineTo(mx(x),my(y));}ctx.stroke();
+        const zc=Math.max(-6,Math.min(6,z));ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(mx(zc),my(1/(1+Math.exp(-zc))),6,0,7);ctx.fill();
+        ctx.fillStyle=C.muted;ctx.font='12px Archivo,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('σ(z): suma → liczba z zakresu 0…1',6,h-2);}
+    }
+    if(paramBox){const P=net.params();paramBox.innerHTML='Pokrętła (parametry) tej sieci: <b class="mono">'+P+'</b> &nbsp;·&nbsp; warstwy: <b>'+(net.sizes.length-2)+'</b>';}
+    status.innerHTML='Epoka: <b>'+net.epoch+'</b> &nbsp; Błąd: <b>'+(isNaN(stats.loss)?'—':nf(stats.loss,3))+'</b> &nbsp; Trafność: <b>'+(isNaN(stats.acc)?'—':nf(stats.acc*100,0)+'%')+'</b>';
+  }
+  if(cfg.probe)mapCv.addEventListener('pointerdown',e=>{const r=mapCv.getBoundingClientRect();S.probe=[((e.clientX-r.left)/r.width)*2-1,1-((e.clientY-r.top)/r.height)*2];draw();});
+  newData();newNet();
+  return{redraw:draw,destroy:stop};
+}
+
+/* ====== KROK 3: neuron ====== */
+function mountNeuron(stage,panel){
+  return mountNet(stage,panel,{
+    data:'gauss',datasets:['gauss','xor'],fixed:[2,1],labels:true,outLabel:'σ',probe:true,formula:true,manual:true,netAR:'16/9',epf:2,lr:0.06,
+    panel:{
+      title:'3. Neuron — regresja z decyzją',
+      intro:'<p>Neuron to to samo, co w kroku 2: <b>suma ważona</b> wejść plus próg (bias). Dodajemy tylko <b>aktywację</b> — zgniatamy wynik do 0…1, czyli do „tak/nie”.</p><p>Wejścia x₁, x₂ to np. metraż i odległość od centrum, wynik to „czy oferta jest opłacalna”. Kręć wagami: <b>linia decyzji</b> obraca się i przesuwa. Potem kliknij <b>Trenuj</b> i patrz, jak neuron znajduje ją sam. Na końcu przełącz dane na XOR.</p>',
+      ask:'Czemu jeden neuron nie umie rozdzielić XOR? Co byś zmienił w sieci?',
+      bridge:'Pojedynczy neuron to zwykła reguła decyzyjna, bardzo podobna do scoringu. Siła AI bierze się dopiero z łączenia wielu takich elementów.'
+    }
+  });
+}
+/* ====== KROK 4: prosta sieć ====== */
+function mountSmallNet(stage,panel){
+  return mountNet(stage,panel,{
+    data:'xor',datasets:['xor','circle','gauss'],mode:'hidden',hidden:1,units:true,act:true,netAR:'5/4',epf:3,lr:0.05,
+    panel:{
+      title:'4. Prosta sieć — warstwa ukryta składa linie w kształty',
+      intro:'<p>Jeden neuron = jedna linia. <b>Kilka neuronów ukrytych</b> = kilka linii, a ostatni neuron łączy je w dowolny kształt. Zacznij od <b>XOR</b> z jednym neuronem ukrytym (nie wyjdzie), potem dodaj drugi i trzeci.</p><p>Spróbuj przełączyć aktywację na <b>brak (liniową)</b>: bez nieliniowości głębokość nic nie daje — sieć składa się w jedną linię.</p>',
+      ask:'Ile neuronów ukrytych to minimum dla XOR? Co się stanie z aktywacją liniową?',
+      bridge:'Nieliniowość pozwala uchwycić zależności, których nikt nie zaprogramował ręcznie — ale to też powód, że trudniej wyjaśnić, dlaczego model zdecydował tak, a nie inaczej.',
+      extra:'Chcesz więcej swobody? Zobacz <a href="https://playground.tensorflow.org/" target="_blank" rel="noopener">TensorFlow Playground</a>.'
+    }
+  });
+}
+/* ====== KROK 5: sieć głęboka ====== */
+function mountDeepNet(stage,panel){
+  return mountNet(stage,panel,{
+    data:'spiral',datasets:['spiral','circle','xor'],mode:'deep',depth:3,width:7,act:true,params:true,netAR:'4/3',epf:6,lr:0.03,n:200,
+    panel:{
+      title:'5. Sieć głęboka — więcej warstw, większe możliwości (i koszty)',
+      intro:'<p>Spirala to zadanie, którego mała sieć nie rozwiąże. Dodaj <b>warstwy</b> i <b>neurony</b>, trenuj i obserwuj: każda warstwa buduje bardziej złożone kształty z kształtów poprzedniej.</p><p>Patrz na licznik <b>parametrów</b>: to liczba pokręteł, które trzeba nastroić. Im więcej, tym więcej danych i mocy obliczeniowej.</p>',
+      ask:'Czy więcej zawsze znaczy lepiej? Co zrobić, gdy dane są zaszumione (suwak szumu)?',
+      bridge:'Skala daje możliwości, ale kosztuje: dane, energię, czas. Stąd decyzje „zbudować własny model czy kupić gotowy” i pytania o to, kto ma dostęp do takiej mocy.',
+      extra:'Największe modele językowe mają rząd wielkości <b>miliardów–bilionów</b> takich pokręteł (dokładne liczby zależą od modelu i często nie są ujawniane).'
+    }
+  });
+}
+
+/* ====== KROK 6: LLM ====== */
+const LMS={};
+function lmInit(){
+  if(LMS.model)return;
+  LMS.vocab=buildVocab(CORPUS);LMS.samples=buildSamples(CORPUS,LMS.vocab);
+  LMS.model=new LM(LMS.vocab.itos.length,8,32,11);LMS.hist=[];LMS.rand=rng(2026);LMS.text='';
+}
+function mountLLM(stage,panel){
+  lmInit();const V=LMS.vocab;let T=1,training=false,raf=0,gen=null;
+  const box=el('textarea',{rows:3,'aria-label':'Początek tekstu',placeholder:'Wpisz początek zdania albo kliknij podpowiedź…'});box.value=LMS.text;
+  const starters=['kultura innowacji','sztuczna inteligencja','model językowy','dobry zespół','firma'];
+  const stBar=el('div',{class:'btns'},...starters.map(s=>btn(s,()=>{setText(s);},'')));
+  const chips=el('div',{class:'chips'}),vec=el('div'),bars=el('div',{class:'bars'}),lossCv=canvas('cv-loss','Krzywa błędu modelu'),info=el('div',{class:'stat'});
+  const pipe=el('div',{class:'pipe',html:'<span class="b have">tekst</span><span class="a">→</span><span class="b have">tokeny (słowa)</span><span class="a">→</span><span class="b have">wektory liczb</span><span class="a">→</span><span class="b">uwaga: słowa „patrzą” na kontekst</span><span class="a">→</span><span class="b have">sieć neuronowa (jak w krokach 3–5)</span><span class="a">→</span><span class="b have">prawdopodobieństwa</span><span class="a">→</span><span class="b have">następne słowo ↺</span>'});
+  stage.append(el('div',{class:'stat',html:'<b>1. Tekst</b> — model dopisuje słowo po słowie:'}),box,stBar,
+    el('div',{class:'stat',html:'<b>2. Tokeny</b> — tekst cięty na kawałki, każdy ma numer w słowniku:'}),chips,
+    el('div',{class:'stat',html:'<b>3. Wektory</b> — każde z 2 ostatnich słów to 8 liczb (to widzi sieć):'}),vec,
+    el('div',{class:'stat',html:'<b>4. Prawdopodobieństwa</b> — co dalej? (kliknij słowo, żeby je dopisać)'}),bars,
+    el('div',{class:'stat',html:'<b>Droga tekstu przez prawdziwy LLM</b> (pogrubione ma nasz mini-model):'}),pipe);
+  const ctl=setupPanel(panel,{
+    title:'6. Jak działa LLM — to samo, tylko przewiduje następne słowo',
+    intro:'<p>Duży model językowy to <b>sieć neuronowa</b> jak w krokach 3–5. Zamiast punktu (x₁, x₂) dostaje <b>słowa zamienione na liczby</b>, a zamiast „tak/nie” zwraca <b>prawdopodobieństwo każdego możliwego następnego słowa</b>. Wybiera jedno, dopisuje i powtarza.</p><p>Ten mini-model uczy się w Twojej przeglądarce na ~400 słowach tekstu o innowacjach. Najpierw <b>nieuczony</b> (losowe podpowiedzi), potem naciśnij <b>Trenuj</b>.</p>',
+    ask:'Skąd model „wie”, co dalej? Czy to samo, co „rozumie”? Co zmienia temperatura?',
+    bridge:'LLM to maszyna przewidująca kolejne słowo na bazie danych treningowych. Stąd siła (płynność, wiedza) i ryzyka (halucynacje, uprzedzenia danych) — i potrzeba nadzoru człowieka.',
+    extra:'Prawdziwe modele mają też mechanizm <b>uwagi (attention)</b>, którego tu nie ma. Zobacz go na żywo: <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a>, <a href="https://animatedllm.github.io" target="_blank" rel="noopener">AnimatedLLM</a>, <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>.'
+  });
+  const trainBtn=btn('▶ Trenuj mini-model',()=>{training?stopTrain():startTrain();},'primary');
+  ctl.append(sliderRow('Temperatura',0.2,2,0.05,T,v=>nf(v,2),v=>{T=v;render();}).row,
+    el('div',{class:'stat',text:'Niska: zawsze najbardziej prawdopodobne słowo (nudno). Wysoka: więcej losowości (kreatywnie, ale i bez sensu).'}),
+    el('div',{class:'btns'},trainBtn,btn('Reset modelu',()=>{stopTrain();LMS.reset=(LMS.reset||0)+1;LMS.model=new LM(V.itos.length,8,32,11+LMS.reset);LMS.hist=[];render();},'')),
+    lossCv,info,
+    el('div',{class:'btns'},btn('Losuj następne słowo',()=>{stopGen();addToken(pick());}),btn('Generuj 15 słów',()=>{startGen(15);}),btn('Wyczyść tekst',()=>{stopGen();setText('');})),
+    el('table',{class:'cmp',html:'<tr><th></th><th>Ten mini-model</th><th>Duży LLM (rząd wielkości)</th></tr><tr><td>Parametry</td><td class="mono" id="lmParams"></td><td>miliardy–biliony</td></tr><tr><td>Słownik</td><td class="mono">'+V.itos.length+' słów</td><td>kilkadziesiąt–kilkaset tysięcy tokenów</td></tr><tr><td>Kontekst</td><td>2 ostatnie słowa</td><td>tysiące–miliony tokenów</td></tr><tr><td>Dane</td><td>~'+tokenize(CORPUS.join(' ')).length+' słów</td><td>biliony tokenów</td></tr>'}));
+  function words(){return tokenize(box.value);}
+  function ctx(){const w=words(),dot=V.stoi.get('.'),id=t=>V.stoi.has(t)?V.stoi.get(t):0;const n=w.length;return[n>=2?id(w[n-2]):dot,n>=1?id(w[n-1]):dot];}
+  function pick(){const c=ctx(),p=LMS.model.probs(c[0],c[1],T);return V.itos[sampleFrom(p,LMS.rand)];}
+  function setText(s){box.value=s;LMS.text=s;render();}
+  function addToken(w){if(w==='<?>')w='.';const s=box.value,sp=(/^[.,?!]$/.test(w)||s===''||/\s$/.test(s))?'':' ';setText(s+sp+w);}
+  function startGen(n){stopGen();let k=0;gen=setInterval(()=>{addToken(pick());if(++k>=n)stopGen();},230);}
+  function stopGen(){if(gen){clearInterval(gen);gen=null;}}
+  function startTrain(){training=true;trainBtn.textContent='⏸ Zatrzymaj trening';raf=requestAnimationFrame(trainLoop);}
+  function stopTrain(){training=false;trainBtn.textContent='▶ Trenuj mini-model';cancelAnimationFrame(raf);}
+  function trainLoop(){
+    if(!training)return;const t0=performance.now(),m=LMS.model;let l=0,k=0;
+    while(performance.now()-t0<14&&k<6){const idx=[];for(let i=0;i<64;i++)idx.push((Math.random()*LMS.samples.length)|0);l+=m.trainBatch(LMS.samples,idx,0.02);k++;}
+    if(k)LMS.hist.push(l/k);if(LMS.hist.length>1500)LMS.hist=LMS.hist.filter((_,i)=>i%2===0);
+    render();if(m.steps>=1200){stopTrain();return;}raf=requestAnimationFrame(trainLoop);
+  }
+  function render(){
+    const C=colors(),ws=words(),m=LMS.model;
+    chips.innerHTML='';ws.slice(-40).forEach(w=>{const id=V.stoi.has(w)?V.stoi.get(w):0;chips.append(el('span',{class:'chip'+(id?'':' unk')},w,el('small',{text:id?('#'+id):'nieznane'})));});
+    if(!ws.length)chips.append(el('span',{class:'stat',text:'(pusto — wpisz coś albo kliknij podpowiedź)'}));
+    const c=ctx();vec.innerHTML='';
+    c.forEach(id=>{const e=m.embed(id),row=el('div',{class:'vec'},el('span',{class:'l',text:'„'+V.itos[id]+'”'}));
+      e.forEach(v=>{const t=Math.max(-1,Math.min(1,v/1.2)),col=t>=0?mix(hex(C.panel),hex(C.c1),t):mix(hex(C.panel),hex(C.c0),-t);row.append(el('i',{title:nf(v,2),style:'background:rgb('+col.map(Math.round)+')'}));});vec.append(row);});
+    const p=m.probs(c[0],c[1],T),order=Array.from(p.keys()).sort((a,b)=>p[b]-p[a]).slice(0,8);
+    bars.innerHTML='';order.forEach(k=>{const w=V.itos[k];bars.append(el('button',{class:'bar',type:'button',onclick:()=>{stopGen();addToken(w);}},el('span',{class:'t',text:w==='<?>'?'(nieznane)':w}),el('span',{class:'tr'},el('i',{style:'width:'+(p[k]*100).toFixed(1)+'%'})),el('span',{class:'p',text:nf(p[k]*100,0)+'%'})));});
+    const{ctx:g,w,h}=fit(lossCv);if(w>10){g.fillStyle=C.muted;g.font='12px Archivo,system-ui,sans-serif';g.textAlign='left';g.fillText('błąd modelu w czasie treningu',6,14);
+      const H=LMS.hist;if(H.length>1){const mx=Math.max(...H.slice(0,5),1),n=H.length;g.strokeStyle=C.accent;g.lineWidth=2;g.beginPath();H.forEach((v,i)=>{const x=6+(w-12)*i/(n-1),y=h-6-(h-26)*Math.min(1,v/mx);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();}}
+    info.innerHTML='Kroków treningu: <b>'+m.steps+'</b> &nbsp; '+(m.steps===0?'<b>model nieuczony</b> — podpowiedzi są losowe':(LMS.hist.length?'błąd: <b>'+nf(LMS.hist[LMS.hist.length-1],2)+'</b>':''));
+    const pe=document.getElementById('lmParams');if(pe)pe.textContent=m.params().toLocaleString('pl-PL');
+  }
+  box.addEventListener('input',()=>{LMS.text=box.value;render();});
+  render();
+  return{redraw:render,destroy(){stopTrain();stopGen();}};
+}
+
+init();
+})();
+</script>
+</body>
+</html>
